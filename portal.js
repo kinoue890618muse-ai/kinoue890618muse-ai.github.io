@@ -1,0 +1,187 @@
+/* PRISM Portal v1.0 display-only layer. No OAuth, fetch, persistence, or writes.
+   Integration contract: README.md. Do not pass secrets or unauthenticated data. */
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+ const txt=(value,fallback='未確認')=>value===null||value===undefined||value===''?fallback:esc(value);
+ const arr=x=>Array.isArray(x)?x:[];
+ const integer=x=>Number.isSafeInteger(x)&&x>=0;
+ const stat=x=>integer(x)?String(x):'未確認';
+ const allowed=new Set(['受付','作業中','納品','検品','反映','完了','恵一さん待ち','保留','取り下げ']);
+ const closed=new Set(['完了','取り下げ']);
+ const wait=new Set(['恵一さん待ち','保留','納品']);
+ const names={'藤田':'ことね','篠澤':'広','美鈴':'美鈴','恵一さん':'恵一さん'};
+ const who=x=>txt(names[x]??x);
+ const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
+ const validDate=x=>typeof x==='string'&&x!==''&&Number.isFinite(Date.parse(x));
+ const day=x=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x));
+ const hour=x=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(x));
+ const jp=x=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short'}).format(new Date(x));
+ const clock=x=>validDate(x)?esc(day(x)+' '+hour(x)+' JST'):'未確認';
+ const due=x=>x===null||x===''?'期限なし':clock(x);
+ const safeURL=value=>{try {const p=new URL(value);return p.protocol==='https:'&&!p.username&&!p.password?p.href:null}catch{return null}};
+ const imageURL=value=>typeof value==='string'&&/^(?:\.\/)?assets\/[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|svg)$/i.test(value)&&!value.includes('..')?value:null;
+ const link=(url,label)=>{const u=safeURL(url);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':'<span class="small">参照先未確認</span>'};
+ const tag=(s,cls='')=>'<span class="label '+cls+'">'+txt(s)+'</span>';
+ const status=s=>tag(s,s==='完了'?'success':s==='取り下げ'?'quiet':s==='保留'?'warn':wait.has(s)?'pending':'');
+ const section=(name,ico)=>'<div class="section">'+icon(ico)+'<h2>'+name+'</h2></div>';
+ const cardtitle=(name,ico,extra='')=>'<div class="cardtitle">'+icon(ico)+'<h2>'+name+'</h2>'+extra+'</div>';
+ let mode='production', session='signed-out', generation=0, hooks={}, snapshot=null, active=null, view='home', filter='all', detailCache=new Map(), ruleCache=new Map(), detailSerial=0, ruleSerial=0, pendingHash=null, lastFocus=null;
+ const now=()=>mode==='demo'&&validDate(snapshot?.now)?Date.parse(snapshot.now):Date.now();
+ const entries=()=>snapshot?.requests??[];
+ const live=()=>session==='authorized'||mode==='demo';
+ const healthy=()=>snapshot?.state==='ready'&&validDate(snapshot?.generatedAt)&&now()-Date.parse(snapshot.generatedAt)<=60*60*1000&&Date.parse(snapshot.generatedAt)<=now()+5*60*1000&&integer(snapshot?.unreadableCount)&&snapshot.unreadableCount===0&&!snapshot?.issues?.length;
+ const isActive=r=>!closed.has(r.status);
+ const overdue=r=>isActive(r)&&validDate(r.deadline)&&Date.parse(r.deadline)<now();
+ const todays=r=>isActive(r)&&validDate(r.deadline)&&day(r.deadline)===day(now());
+ const waiting=r=>isActive(r)&&wait.has(r.status);
+ const freshness=()=>validDate(snapshot?.generatedAt)?'索引 '+clock(snapshot.generatedAt):'索引の生成時刻：未確認';
+ function clearDOM(){
+  snapshot=null; active=null; detailCache.clear();ruleCache.clear();detailSerial++;ruleSerial++;
+  ['home-content','threads','detail-content','rules-content','list-count','board-description','global-alert','rail-freshness'].forEach(id=>$(id).textContent='');
+  $('owner').replaceChildren(new Option('全員',''));$('search').value='';filter='all';$('app').hidden=true;$('mobile-nav').hidden=true;
+  view='home';document.querySelectorAll('[data-view]').forEach(e=>e.dataset.view==='home'?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!=='home');
+  history.replaceState(null,'',location.pathname+location.search);
+ }
+ function setGate(){
+  $('gate').hidden=live();$('app').hidden=!live();$('mobile-nav').hidden=!live();
+  $('login').hidden=live()||!hooks.onLogin;$('logout').hidden=mode==='demo'||session!=='authorized';
+  $('gate-login').disabled=!hooks.onLogin;
+  $('gate-login').textContent=hooks.onLogin?'Googleでログイン':'接続準備中';
+  $('session-label').textContent=mode==='demo'?'ダミー試験':session==='authorized'?'閲覧専用':'未ログイン';
+  $('refresh').disabled=!hooks.refresh;
+  $('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':session==='error'?'認証の状態を確認できません。再試行してください。':'認証された接続を待っています。依頼の中身はまだ表示しません。';
+ }
+ // The owner-authentication and real access decision must be made by Kotone's adapter.
+ function setSession(state){generation++;if(state!=='authorized'){mode='production';session=['denied','error','signed-out'].includes(state)?state:'signed-out';pendingHash=null;clearDOM();setGate();return generation}
+  const route=pendingHash;clearDOM();pendingHash=route;session='authorized';setGate();renderAll();return generation;
+ }
+ function sanitizeSnapshot(input){
+  const raw=input&&typeof input==='object'?input:{};
+  const issues=[];const seen=new Set();const requests=[];
+  if(!Array.isArray(raw.requests))issues.push('依頼一覧が未取得');
+  for(const r of arr(raw.requests)){
+   if(!r||typeof r.id!=='string'||!r.id.trim()||!allowed.has(r.status)||!r.title){issues.push('必須項目が不足した依頼：'+(r?.id||'ID未確認'));continue}
+   if(seen.has(r.id)){issues.push('重複した依頼ID：'+r.id);continue}
+   seen.add(r.id);requests.push(r);
+  }
+  let state=['ready','loading','error','partial'].includes(raw.state)?raw.state:'error';
+  if(issues.length&&state==='ready')state='partial';
+  let count=raw.unreadableCount;
+  if(!integer(count))issues.push('読めなかった数は未確認');if(!integer(raw.totalCount))issues.push('依頼総数は未確認');if(!integer(raw.activeCount))issues.push('進行中の総数は未確認');
+  if(integer(raw.totalCount)&&integer(count)&&raw.totalCount<requests.length+count)issues.push('索引の総数と内訳が矛盾');
+  if(integer(raw.activeCount)&&raw.activeCount!==requests.filter(isActive).length)issues.push('進行中の数と一覧が矛盾');
+  return {...raw,state,requests,issues:[...arr(raw.issues),...issues],unreadableCount:integer(count)?count:null};
+ }
+ function setSnapshot(input,token){
+  if(!live()||(mode==='production'&&token!==generation))return false;
+  snapshot=sanitizeSnapshot(input);detailCache.clear();ruleCache.clear();renderAll();if(pendingHash){const id=pendingHash;pendingHash=null;openRequest(id)}return true;
+ }
+ function setStatus(state,message,token){if(!live()||mode==='production'&&token!==generation)return false;snapshot=sanitizeSnapshot({state,requests:[],message});detailCache.clear();renderAll();return true}
+ function beginDemo(input,details,rules,assets){
+  generation++;mode='demo';session='authorized';hooks={loadRequest:async id=>details[id]??null,loadRule:async id=>rules?.[id]??null};setGate();snapshot=sanitizeSnapshot({...input,avatars:assets??input.avatars});renderAll();return generation
+ }
+ function configure(options){hooks={...options};setGate()}
+ function currentToken(){return generation}
+ function countDescription(n){return (healthy()?'':'判明分 ')+stat(n)+'件'}
+ function alertRender(){
+  const alert=$('global-alert');let notices=[];
+  if(!snapshot||snapshot.state==='loading')notices.push('索引を取得中。件数は未確認。');
+  else{
+   if(snapshot.state==='error')notices.push('一覧を取得できていません。件数は未確認。');
+   else if(snapshot.state==='partial'||snapshot.unreadableCount>0||snapshot.issues?.length)notices.push('一部の依頼を確認できていません。表示件数は判明分。');
+   if(!validDate(snapshot.generatedAt))notices.push('索引の生成時刻は未確認。');
+   else if(now()-Date.parse(snapshot.generatedAt)>60*60*1000)notices.push('一覧の更新が遅れています。');else if(Date.parse(snapshot.generatedAt)>now()+5*60*1000)notices.push('索引の時刻が現在より先です。時刻のずれは未確認。');
+   if(snapshot.pendingRefresh===true)notices.push('投稿済み・表示反映待ち');
+   if(snapshot.message)notices.push(snapshot.message);
+   if(snapshot.issues?.length)notices.push(...snapshot.issues);
+   if(snapshot.unreadableCount>0)notices.push('読めなかった数：'+snapshot.unreadableCount+'件'+(arr(snapshot.unreadableIds).length?'（'+snapshot.unreadableIds.join('、')+'）':''));
+  }
+  alert.hidden=!notices.length;alert.className='alert';alert.innerHTML=notices.length?icon('warning')+'<div>'+notices.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':'';
+  $('rail-freshness').textContent=freshness().replace(/&amp;/g,'&');
+ }
+ function avatar(name,ch){const u=imageURL(snapshot?.avatars?.[name]);return '<span class="avatar" aria-hidden="true">'+(u?'<img src="'+esc(u)+'" alt="">':esc(ch))+'</span>'}
+ function member(name,ch){return '<div class="person">'+avatar(name,ch)+'<span class="small">'+name+'</span></div>'}
+ function openButton(r,label,cls='soft'){return '<button class="'+cls+'" data-open="'+esc(r.id)+'">'+esc(label)+'　›</button>'}
+ function row(r){return '<button class="row-button" data-open="'+esc(r.id)+'"><div class="row-top"><strong>'+txt(r.title)+'</strong>'+status(r.status)+'</div><p class="small">'+who(r.owner)+'・'+due(r.deadline)+'・'+esc(r.id)+'</p><p>'+txt(r.summary)+'</p>'+((r.pendingRefresh===true)?tag('投稿済み・表示反映待ち','warn'):'')+'</button>'}
+ function sectionEmpty(message='確認済み：該当なし'){return '<p class="empty">'+esc(healthy()?message:'取得・確認待ち')+'</p>'}
+ function decisionBlock(r, isDetail=false){
+   const d=r.decision??{};
+   const opts=arr(d.options);const have=typeof d.question==='string'&&d.question.trim()&&opts.length>=2&&d.recommendation&&d.impact&&d.until&&validDate(r.deadline)&&r.owner;
+   const choices=opts.map((o,i)=>'<div class="choice"><strong>'+txt(typeof o==='string'?o:o.label,'選択肢未確認')+'</strong>'+(typeof o==='object'&&o.description?'<span>'+esc(o.description)+'</span>':'')+'</div>').join('');
+   return '<div class="decision-piece"><h3>'+txt(d.question??r.title)+'</h3>'+(have?'':'<p class="quiet-text">判断材料不足（未確認項目あり）</p>')+'<div class="choices">'+(choices||'<p class="small">選択肢：未確認</p>')+'</div><div class="info"><p><b>おすすめ</b> '+txt(d.recommendation)+'</p><p><b>見送りの影響</b> '+txt(d.impact)+'</p><p><b>決まるまで</b> '+txt(d.until)+'</p><p><b>期限</b> '+due(r.deadline)+'　<b>担当</b> '+who(r.owner)+'</p></div><p class="answer">答えは藤田さんへ</p>'+(isDetail?'':openButton(r,'くわしく見る','primary details-btn'))+'</div>';
+ }
+ function deadlineRow(r){return '<div class="deadline"><time datetime="'+esc(r.deadline)+'">'+esc(hour(r.deadline))+'</time><div><button data-open="'+esc(r.id)+'">'+txt(r.title)+'<span class="small">'+who(r.owner)+'・'+statusPlain(r.status)+'</span></button></div><span class="side">'+icon('arrow')+'</span></div>'}
+ function statusPlain(s){return txt(s)}
+ function statusCounts(list){return ['受付','作業中','納品','検品','反映','恵一さん待ち','保留'].map(s=>'<span class="stat">'+s+' <b>'+list.filter(r=>r.status===s).length+'</b></span>').join('')}
+ function renderHome(){
+  const list=entries(), activeRows=list.filter(isActive), ds=activeRows.filter(r=>r.status==='恵一さん待ち'), dueRows=activeRows.filter(todays).sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline)||a.id.localeCompare(b.id)), over=activeRows.filter(overdue), waits=activeRows.filter(waiting), working=activeRows.filter(r=>r.status==='作業中'), recent=list.filter(r=>r.status==='完了'&&validDate(r.updatedAt)&&Date.parse(r.updatedAt)<=now()&&Date.parse(r.updatedAt)>=now()-7*86400000);
+  const canCount=!!snapshot&&['ready','partial'].includes(snapshot.state);
+  const count=n=>canCount?countDescription(n):'未確認';
+  const faces=['ことね','美鈴','広'].map((n,i)=>{const f=arr(snapshot?.greetings).find(g=>g.name===n&&validDate(g.at)&&day(g.at)===day(now()));return '<div class="member-line">'+avatar(n,['こ','美','広'][i])+'<div><strong>'+n+'</strong><p class="small">'+(f?txt(f.text, '挨拶の内容未確認')+'<br>'+clock(f.at):'今日の実績は未確認')+'</p></div>'+ (f?.url?link(f.url,'出典'):tag(f?'実績':'未確認','quiet'))+'</div>'}).join('');
+  const capacities=['ことね','美鈴','広'].map(n=>{const c=arr(snapshot?.capacities).find(c=>c.name===n);if(!c)return '<div class="row"><div class="row-top"><b>'+n+'</b>'+tag('未確認','quiet')+'</div></div>';const stale=validDate(c.validUntil)&&Date.parse(c.validUntil)<now(); return '<div class="row"><div class="row-top"><b>'+n+'</b>'+tag(stale?'古い情報':c.kind==='actual'?'実数':c.kind==='estimate'?'目安':'未確認',stale?'warn':'quiet')+'</div><p>'+txt(c.value)+'</p><p class="small">観測 '+clock(c.observedAt)+(validDate(c.validUntil)?'｜有効期限 '+clock(c.validUntil):'｜有効期限 未確認')+'</p>'+(c.url?link(c.url,'出典'):'')+'</div>'}).join('');
+  const progressRows=working.map(r=>{const p=r.progress;return row(r)+(p&&integer(p.done)&&integer(p.total)&&p.total>0&&p.done<=p.total?'<div class="row"><p><b>'+p.done+' / '+p.total+'</b> '+txt(p.unit,'件')+'</p><progress class="progress" max="'+p.total+'" value="'+p.done+'" aria-label="'+esc(r.title)+'の進捗"></progress><p class="small">残 '+(p.total-p.done)+' '+txt(p.unit,'件')+'｜観測 '+clock(p.observedAt)+'</p></div>':'')}).join('');
+  const jstDay=day(now());const noon=Date.parse(jstDay+'T12:00:00+09:00');const weekday=new Date(noon+9*3600000).getUTCDay();const weekStart=day(noon-((weekday+6)%7)*86400000),weekEnd=day(noon+(6-(weekday+6)%7)*86400000);const inWeek=x=>validDate(x)&&day(x)>=weekStart&&day(x)<=weekEnd;const weeklyDue=activeRows.filter(r=>inWeek(r.deadline)).sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline));const schedules=arr(snapshot?.schedule).filter(s=>inWeek(s.at)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).map(s=>'<div class="week-row"><b>'+txt(s.title)+'</b><span class="small">'+clock(s.at)+'｜'+txt(s.kind==='actual'?'実績':s.kind==='planned'?'予定':'未確認')+'｜'+who(s.owner)+(s.auto===true?'｜自動実行':s.auto===false?'｜手動':'')+'</span>'+(s.url?link(s.url,'出典'):'')+'</div>').join('');
+  const decisions=arr(snapshot?.decisions).map(d=>'<div class="row"><strong>'+txt(d.title)+'</strong><p>'+txt(d.summary)+'</p><p class="small">'+clock(d.at)+'</p>'+(d.requestId?'<button class="soft" data-open="'+esc(d.requestId)+'">関連依頼を見る ›</button>':'')+'</div>').join('');
+  $('home-content').innerHTML='<div class="hero">'+(imageURL(snapshot?.campus)?'<img class="campus" src="'+esc(imageURL(snapshot.campus))+'" alt="">':'')+'<div><p class="eyebrow">TODAY / PRISM TEAM</p><h1 id="home-heading">'+esc(jp(now()))+'</h1><p>判断 '+count(ds.length)+'・今日期限 '+count(dueRows.length)+'</p></div><div class="people" aria-label="チームの3人">'+member('ことね','こ')+member('美鈴','美')+member('広','広')+'</div></div>'+
+  '<div class="grid priority"><article id="decision-card" class="card decision"><div class="decision-top"><div class="cardtitle" style="margin:0">'+icon('decision')+'<h2>判断待ち</h2></div><span class="count">'+(canCount?ds.length:'—')+'<span class="small">件'+(!healthy()&&canCount?'（判明分）':'')+'</span></span></div>'+(ds.length?ds.map(decisionBlock).join(''):sectionEmpty('今日決めることはありません'))+'</article><article id="deadline-card" class="card calendar">'+cardtitle('今日の期限','clock','<span class="deadline-count">'+count(dueRows.length)+'</span>')+'<div class="deadline-list">'+(dueRows.length?dueRows.slice(0,2).map(deadlineRow).join(''):sectionEmpty('今日の期限はありません'))+'</div>'+(dueRows.length>2?'<button class="soft due-more" data-filter-open="today">残り '+(dueRows.length-2)+'件を見る　›</button>':'')+(over.length?'<button class="soft due-more overdue" data-filter-open="overdue">期限超過 '+over.length+'件　›</button>':'')+'</article></div>'+
+  section('今日の顔合わせ・容量','people')+'<div class="grid"><article class="card span6">'+cardtitle('顔合わせ','people')+faces+'</article><article class="card span6">'+cardtitle('今日の作業量','capacity')+capacities+'</article></div>'+
+  section('いまの仕事','activity')+'<div class="grid"><article class="card span6">'+cardtitle('進行中','activity')+'<p><b>'+count(activeRows.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(activeRows)+'</div>':'')+(progressRows||sectionEmpty('作業中の依頼なし'))+'<button class="soft" data-filter-open="active">進行中をすべて見る　›</button></article><article class="card span6">'+cardtitle('待ち','wait')+'<p><b>'+count(waits.length)+'</b> （うち判断 '+count(ds.length)+'）</p>'+(waits.length?waits.map(row).join(''):sectionEmpty('待ちなし'))+'</article></div>'+
+  section('今日のまとめ','check')+'<div class="grid"><article class="card span6">'+cardtitle('直近7日の完了','check')+'<p><b>'+count(recent.length)+'</b></p>'+(recent.length?recent.map(row).join(''):sectionEmpty('完了記録なし'))+'</article><article class="card span6">'+cardtitle('有効な決定','decision')+(decisions||'<p class="empty">'+(Array.isArray(snapshot?.decisions)?'確認済み：該当なし':'未確認')+'</p>')+'</article></div>'+
+  section('今週の予定','calendar')+'<article class="card"><p class="small">JST '+weekStart+'〜'+weekEnd+'｜予定と実績は別。</p><h3 style="margin-top:16px">依頼の期限</h3><div class="week-list">'+(weeklyDue.length?weeklyDue.map(r=>'<div class="week-row"><button class="row-button" data-open="'+esc(r.id)+'"><strong>'+txt(r.title)+'</strong><span class="small">'+clock(r.deadline)+'｜'+who(r.owner)+'</span></button></div>').join(''):sectionEmpty('今週の期限なし'))+'</div><h3 style="margin-top:16px">独立した予定</h3><div class="week-list">'+(schedules||'<p class="empty">'+(Array.isArray(snapshot?.schedule)?'独立した予定なし':'独立した予定は未確認')+'</p>')+'</div></article>';
+  $('footer').textContent='PRISM Portal｜'+(mode==='demo'?'ダミー試験・本物の依頼ではない':'閲覧専用')+'｜'+freshness();
+ }
+ function match(r,s){return s==='all'||s==='active'&&isActive(r)||s==='decision'&&r.status==='恵一さん待ち'||s==='wait'&&waiting(r)||s==='done'&&r.status==='完了'||s==='withdrawn'&&r.status==='取り下げ'||s==='overdue'&&overdue(r)||s==='today'&&todays(r)}
+ function renderList(){
+  const q=$('search').value.trim().toLowerCase(), owner=$('owner').value;
+  const list=entries().filter(r=>match(r,filter)&&(!owner||r.owner===owner)&&[r.id,r.title,r.owner,names[r.owner],r.project,r.summary].map(x=>x??'').join(' ').toLowerCase().includes(q));
+  $('list-count').textContent=(healthy()?'':'判明分 ')+list.length+'件'+(filter==='today'?'｜今日期限':filter==='overdue'?'｜期限超過':'');
+  if(!snapshot||snapshot.state==='error'||snapshot.state==='loading')$('list-count').textContent='取得できていません（件数未確認）';
+  $('threads').innerHTML=list.length?list.map(r=>'<button class="thread" data-thread="'+esc(r.id)+'" aria-pressed="'+String(r.id===active)+'"><div class="row-top"><span class="small">'+esc(r.id)+'</span>'+status(r.status)+'</div><h3>'+txt(r.title)+'</h3><p>'+txt(r.summary)+'</p><span class="small">'+txt(r.project)+'｜'+who(r.owner)+'｜'+due(r.deadline)+'</span>'+(overdue(r)?tag('期限超過','warn'):'')+'</button>').join(''):'<p class="empty">'+(healthy()?'該当する依頼なし':'最新の一覧を確認できていません')+'</p>';
+  $('board-description').textContent=(mode==='demo'?'ダミー試験｜':'')+'総数 '+stat(snapshot?.totalCount)+'／読めなかった数 '+stat(snapshot?.unreadableCount)+'。本文は必要な依頼だけ開く。';
+ }
+ function ownerOptions(){const old=$('owner').value;const owners=[...new Set(entries().map(r=>r.owner).filter(Boolean))];$('owner').replaceChildren(new Option('全員',''),...owners.map(n=>new Option(names[n]??n,n)));if(owners.includes(old))$('owner').value=old}
+ function renderDetail(){
+  const r=entries().find(x=>x.id===active);if(!r){$('detail-content').innerHTML='<h2>依頼の詳細</h2><p class="empty">'+(active?'依頼が一覧にないか、読み取れません。':'一覧から依頼を選ぶ。')+'</p>';return}
+  const info='<p class="small">'+txt(r.id)+'　'+txt(r.project)+'</p><h2>'+txt(r.title)+'</h2><div class="detail-meta"><div><span class="small">状態</span><p>'+status(r.status)+'</p></div><div><span class="small">担当</span><p><b>'+who(r.owner)+'</b></p></div><div><span class="small">期限</span><p>'+due(r.deadline)+'</p></div><div><span class="small">最終更新</span><p>'+clock(r.updatedAt)+'</p></div><div><span class="small">発言数</span><p>'+stat(r.eventCount)+'</p></div><div><span class="small">次の行動</span><p>'+txt(r.nextAction??r.summary)+'</p></div></div>';
+  const decision=r.status==='恵一さん待ち'?'<div class="card decision" style="margin-top:16px">'+decisionBlock(r,true)+'</div>':'';
+  const d=detailCache.get(r.id);let body='<p class="empty">本文を取得中、または未接続。</p>';
+  if(d?.error)body='<p class="alert">本文を取得できません。権限や接続を確認して読み直してください。</p><button class="soft" data-retry="'+esc(r.id)+'">読み直す</button>';
+  else if(d){
+   const events=arr(d.events);body='<p class="small" style="margin-top:12px">発言（原文の並び順） '+events.length+'件'+(integer(r.eventCount)&&events.length!==r.eventCount?'｜索引と差あり・未確認':'')+'</p>'+events.map(e=>'<article class="event"><div class="tag">'+tag(e.kind??'種類未確認')+'<strong>'+who(e.author)+'</strong><span class="small">'+clock(e.at)+'</span>'+status(e.status??'未確認')+'</div><p class="small">'+txt(e.id)+(e.replyTo?'｜返信先 '+esc(e.replyTo):'')+(e.supersedes?'｜失効先 '+esc(e.supersedes):'')+'</p><p class="long">'+txt(e.body,'本文未確認')+'</p>'+(arr(e.materials).length?'<div class="link-row">'+e.materials.map((m,i)=>link(m.url??m,'材料 '+(i+1))).join('')+'</div>':'')+'</article>').join('')+(events.length?'':'<p class="empty">発言は未確認</p>');
+  }
+  $('detail-content').innerHTML=info+decision+body+(r.status==='恵一さん待ち'?'<p class="answer">答えは藤田さんへ。画面からの送信はできません。</p>':'')+(r.sourceUrl?'<div class="link-row">'+link(r.sourceUrl,'正本を見る')+'</div>':'<p class="small">正本へのリンク：未確認</p>');
+ }
+ async function loadDetail(id){const token=generation, serial=++detailSerial;const r=entries().find(x=>x.id===id);if(!r)return;detailCache.delete(id);renderDetail();if(!hooks.loadRequest){detailCache.set(id,{error:true});renderDetail();return}
+  try{const d=await hooks.loadRequest(id,r.fileId,token);if(!live()||token!==generation||serial!==detailSerial||id!==active)return;detailCache.set(id,d&&d.id===id&&Array.isArray(d.events)?d:{error:true})}catch{if(token===generation&&serial===detailSerial)detailCache.set(id,{error:true})}if(token===generation&&serial===detailSerial&&id===active)renderDetail();
+ }
+ function renderRules(){
+  const rules=arr(snapshot?.rules);$('rules-content').innerHTML=rules.length?rules.map(r=>'<article class="card"><h3>'+txt(r.title)+'</h3><p class="small">'+txt(r.version,'版未確認')+'｜'+txt(r.status,'現行性未確認')+'｜'+clock(r.updatedAt)+'</p><button class="soft" data-rule="'+esc(r.id)+'">本文を開く　›</button><p class="rule-body" data-rule-body="'+esc(r.id)+'" hidden></p>'+(r.url?link(r.url,'正本'):'' )+'</article>').join(''):'<article class="card"><p class="empty">'+(Array.isArray(snapshot?.rules)&&healthy()?'ルール見出しなし':'ルールの正本は未接続・未確認')+'</p></article>';
+ }
+ async function openRule(id,button){const el=[...document.querySelectorAll('[data-rule-body]')].find(e=>e.dataset.ruleBody===id);if(!el)return;if(!el.hidden){el.hidden=true;button.textContent='本文を開く　›';return}el.hidden=false;button.textContent='本文を閉じる';el.textContent='取得中';const token=generation, serial=++ruleSerial;
+  try{const raw=ruleCache.has(id)?ruleCache.get(id):await hooks.loadRule?.(id,token);if(!live()||token!==generation||serial!==ruleSerial||!el.isConnected)return;const text=typeof raw==='string'?raw:raw?.body;if(typeof text!=='string'){el.textContent='本文を取得できません。';return}ruleCache.set(id,text);el.textContent=text}catch{if(token===generation&&el.isConnected)el.textContent='本文を取得できません。'}
+ }
+ function selectView(v,resetDetail=true){if(!live())return;view=['home','board','rules'].includes(v)?v:'home';document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==view);document.querySelectorAll('[data-view]').forEach(e=>e.dataset.view===view?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));if(view==='board'){if(resetDetail)document.querySelector('.board-layout').dataset.detail='false';renderList();renderDetail()}else if(view==='rules')renderRules();window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+ function openRequest(id){if(!live())return;lastFocus=document.activeElement;active=id;selectView('board',false);document.querySelector('.board-layout').dataset.detail='true';history.replaceState(null,'','#request='+encodeURIComponent(id));renderList();renderDetail();$('detail-content').focus({preventScroll:true});loadDetail(id)}
+ function applyFilter(f){filter=f;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===f)));renderList()}
+ function renderAll(){if(!live())return;alertRender();renderHome();ownerOptions();renderList();renderDetail();renderRules();if(view==='board'&&active)loadDetail(active);}
+ function callHook(name){const token=generation;try{const fn=hooks[name];if(!fn)return;Promise.resolve(fn(token)).catch(()=>{if(token===generation&&name==='refresh')setStatus('error','一覧の再取得に失敗しました。',token)})}catch{if(token===generation&&name==='refresh')setStatus('error','一覧の再取得に失敗しました。',token)}}
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='login'||b.id==='gate-login'){callHook('onLogin');return}
+ if(b.id==='logout'){const fn=hooks.onLogout;setSession('signed-out');try{Promise.resolve(fn?.()).catch(()=>{})}catch{}return}
+ if(b.id==='refresh'){callHook('refresh');return}
+ if(!live())return;
+ if(b.dataset.view){history.replaceState(null,'',location.pathname+location.search);selectView(b.dataset.view);return}
+ if(b.dataset.open||b.dataset.thread){openRequest(b.dataset.open??b.dataset.thread);return}
+ if(b.dataset.filterOpen){$('owner').value='';$('search').value='';selectView('board');applyFilter(b.dataset.filterOpen);return}
+ if(b.dataset.filter){applyFilter(b.dataset.filter);return}
+ if(b.dataset.rule){openRule(b.dataset.rule,b);return}
+ if(b.dataset.retry){loadDetail(b.dataset.retry);return}
+ if(b.id==='back'){document.querySelector('.board-layout').dataset.detail='false';history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);const target=[...document.querySelectorAll('[data-thread]')].find(x=>x.dataset.thread===active);(target??$('search')).focus({preventScroll:true});return}
+ });
+ $('search').addEventListener('input',renderList);$('owner').addEventListener('change',renderList);
+ if(location.hash.startsWith('#request=')){try{pendingHash=decodeURIComponent(location.hash.slice(9))}catch{pendingHash=null}}
+ window.PRISMPortal=Object.freeze({configure,setSession,setSnapshot,setStatus,beginDemo,currentToken,openRequest});
+ setGate();
+})();
