@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM Portal ログイン試験</title>
+<style>
+body { font-family: "Noto Sans JP", sans-serif; margin: 0; background: #ffffff; color: #161616; }
+header { background: #0958d9; color: #ffffff; padding: 20px 16px; }
+main { padding: 16px; }
+button { background: #0958d9; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px; min-height: 44px; }
+pre { background: #f4f8ff; border: 1px solid #cfe0f7; border-radius: 8px; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header><h1 style="font-size:22px;margin:0;">PRISM Portal ログイン試験</h1></header>
+<main>
+<p>ボタンを押して Google ログインすると、Drive の試験用ファイルの中身が下に出ます。出れば、ログインの仕組み全体が通ったことになります。</p>
+<button id="loginBtn">Googleでログインして試験ファイルを読む</button>
+<h2 style="font-size:18px;">結果</h2>
+<pre id="out">まだ実行していません。</pre>
+<script>
+const CLIENT_ID = "CLIENT_ID_PLACEHOLDER";
+const INDEX_FILE_ID = "1h2wHnRmL2JkE_WBY3nTNBs6DOK8tdxfR";
+const out = document.getElementById("out");
+document.getElementById("loginBtn").onclick = () => {
+  const tc = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: "https://www.googleapis.com/auth/drive.readonly",
+    callback: async (resp) => {
+      if (resp.error) { out.textContent = "ログインで止まりました: " + resp.error; return; }
+      out.textContent = "ログインできました。ファイルを読みます…";
+      try {
+        const r = await fetch("https://www.googleapis.com/drive/v3/files/" + INDEX_FILE_ID + "?alt=media",
+          { headers: { "Authorization": "Bearer " + resp.access_token } });
+        const t = await r.text();
+        out.textContent = r.ok ? ("読み出し成功：\n" + t) : ("読み出し失敗 HTTP " + r.status + "\n" + t);
+      } catch (e) { out.textContent = "読み出しで例外: " + e; }
+    }
+  });
+  tc.requestAccessToken();
+};
+</script>
+</main>
+</body>
+</html>
