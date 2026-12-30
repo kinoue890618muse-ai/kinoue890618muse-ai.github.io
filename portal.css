@@ -12,3 +12,159 @@
 @media print{.headbar{position:static}.rail,.mobile-nav,button,.skip{display:none!important}.shell{display:block;padding:0}.card{break-inside:avoid}.view{max-width:none}}
 .hero{position:relative;isolation:isolate;overflow:hidden}.hero>div{position:relative}.campus{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;opacity:.12;pointer-events:none}.cardtitle .ico{color:var(--primary-deep)}
 @media(max-width:767px){.campus{opacity:.08}.hero>div:first-of-type{min-width:0}.head-actions{flex-wrap:wrap;justify-content:flex-end}}
+
+/* v1.1 | PRISM appearance polish. Component-only refinements; keep the foundation
+   radius (6px) for inputs, buttons and status labels. No data/auth changes. */
+:root{
+  --card-radius:10px;
+  --feature-radius:12px;
+  --section-icon-bg:#edf3fc;
+  --subtle-card-shadow:0 2px 8px rgba(42,65,100,.045);
+}
+.card{
+  border-radius:var(--card-radius);
+  box-shadow:var(--subtle-card-shadow);
+}
+.hero,.gate-card{
+  border-radius:var(--feature-radius);
+}
+.gate-card{
+  box-shadow:0 8px 28px rgba(42,65,100,.07);
+}
+/* Keep the first decision visually dominant; keep the actual boundary visible. */
+.decision{
+  border-radius:var(--card-radius);
+  box-shadow:0 3px 12px rgba(9,88,217,.075);
+}
+/* Move secondary grouping from repetitive rules to quiet surfaces and spacing.
+   The deadline, decision, and thread interaction boundaries remain explicit. */
+.grid:not(.priority)>.card{
+  border-color:#e5eaf2;
+}
+.grid:not(.priority) .row,
+.grid:not(.priority) .member-line{
+  border-top-color:#eaf0f6;
+}
+.grid:not(.priority) .row-button{
+  border-top-color:transparent;
+  border-radius:var(--radius);
+  padding:12px 8px;
+  background:transparent;
+}
+.grid:not(.priority) .row-button+.row-button{
+  margin-top:4px;
+}
+.grid:not(.priority) .row-button:hover{
+  background:var(--quiet);
+}
+.section>.ico{
+  width:32px;
+  height:32px;
+  padding:6px;
+  background:var(--section-icon-bg);
+  border-radius:8px;
+  color:var(--primary-deep);
+}
+.calendar,.detail{
+  border-radius:var(--card-radius);
+}
+.thread{
+  border-radius:8px;
+  /* Interactive outline stays at the established control contrast. */
+}
+.thread[aria-pressed=true]{
+  border:2px solid var(--primary);
+}
+.choice{
+  border-radius:var(--radius);
+}
+/* Consistent vertical center and minimum touch target. Do not change row
+   buttons' natural multiline layout or force heights on wrapped labels. */
+.decision .details-btn,
+.due-more,
+.gate-card>button,
+.head-actions>button,
+.filterline>button,
+.back,
+.rules .soft,
+.rail-info>button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:var(--tap);
+  line-height:20px;
+  text-align:center;
+}
+.deadline button{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  min-height:var(--tap);
+  line-height:20px;
+  text-align:left;
+}
+.deadline button>.small{line-height:16px;}
+.mobile-nav button{
+  align-items:center;
+  justify-content:center;
+}
+.gate-card>.small{
+  margin-top:2px;
+}
+.prism{
+  object-fit:contain;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible{
+  /* Keep the 3px visible outline; tighten the offset, not the indicator. */
+  outline:3px solid var(--primary);
+  outline-offset:2px;
+}
+@media(min-width:768px){
+  .section:not(.first){
+    margin-top:32px;
+  }
+  .grid:not(.priority){
+    gap:24px;
+  }
+}
+@media(max-width:767px){
+  .section>.ico{
+    width:28px;
+    height:28px;
+    padding:5px;
+  }
+  .section:not(.first){
+    margin-top:24px;
+  }
+  /* Keep first-screen vertical budget from v0.4.6. */
+  .grid.priority{
+    gap:12px;
+  }
+  .decision .details-btn,
+  .due-more,
+  .head-actions>button{
+    min-height:44px;
+  }
+  .deadline button{
+    line-height:18px;
+  }
+  .grid:not(.priority) .row-button{
+    padding:12px 8px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+}
+@media(min-width:768px){
+  .back{display:none;}
+}
