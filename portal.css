@@ -640,3 +640,6 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .filterline button{border-color:#e8ebee;color:#8a94a0;font-size:11px;font-weight:500;padding:4px 10px;min-height:30px;background:#fff}
 .filterline button[aria-pressed="true"]{border-color:#c9d6ea;color:var(--primary-deep);background:#f5f8fd}
 .filters select{border-color:#e8ebee;color:#8a94a0;font-size:12px;min-height:36px;padding:6px 10px;background:#fff;border-radius:6px;width:100%}
+
+/* v2.21 filter labels back to black (2026-12-31) */
+.filters .small{color:var(--ink)}
