@@ -401,3 +401,10 @@ a:focus-visible{
   .detail-meta{grid-template-columns:1fr}
   .hero .people{display:none}
 }
+
+/* v1.3 login gate: no header, logo + login only (2026-12-31) */
+body:has(#gate:not([hidden])) .headbar{display:none}
+.gate-msg:empty{display:none}
+#gate-msg:empty{display:none}
+.gate-card{justify-items:center;text-align:center}
+.gate-card .primary{min-width:200px}
