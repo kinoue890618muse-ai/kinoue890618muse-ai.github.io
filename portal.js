@@ -204,6 +204,22 @@
   $('board-description').textContent=(mode==='demo'?'ダミー試験｜':'')+'総数 '+stat(snapshot?.totalCount)+'件';
  }
  function ownerOptions(){const old=$('owner').value;const owners=[...new Set(entries().map(r=>r.owner).filter(Boolean))];$('owner').replaceChildren(new Option('全員',''),...owners.map(n=>new Option(names[n]??n,n)));if(owners.includes(old))$('owner').value=old}
+ function fmtBody(text){
+  const lines=String(text??'').split(/\r?\n/);let out='',listOpen=false,first=true;
+  const closeList=()=>{if(listOpen){out+='</ul>';listOpen=false}};
+  for(const raw of lines){const line=raw.trim();
+   if(first&&line==='')continue;
+   if(line.startsWith('・')){if(!listOpen){out+='<ul class="ev-list">';listOpen=true}out+='<li>'+esc(line.slice(1).trim())+'</li>';first=false;continue}
+   closeList();
+   if(line==='')continue;
+   if(first&&line.startsWith('【')){out+='<p class="ev-subject">'+esc(line)+'</p>';first=false;continue}
+   first=false;
+   if(line.startsWith('■')){out+='<p class="ev-h">'+esc(line)+'</p>';continue}
+   out+='<p class="ev-p">'+esc(line)+'</p>';
+  }
+  closeList();
+  return out||'<p class="ev-p">本文未確認</p>';
+ }
  function renderDetail(){
   const r=entries().find(x=>x.id===active);if(!r){$('detail-content').innerHTML='<h2>依頼の詳細</h2><p class="empty">'+(active?'依頼が一覧にないか、読み取れません。':'一覧から依頼を選ぶ。')+'</p>';return}
   const info='<p class="small"><span class="id-label">ID：'+txt(r.id)+'</span>　'+projBadge(r.project)+' '+txt(r.project)+'</p><h2>'+txt(r.title)+'</h2><div class="detail-meta"><div><span class="small">状態</span><p>'+statusPill(r.status)+'</p></div><div><span class="small">担当</span><p><b>'+who(r.owner)+'</b></p></div><div><span class="small">'+DUE_ICON+'</span><p>'+dueShort(r.deadline)+'</p></div><div><span class="small">最終更新</span><p>'+clock(r.updatedAt)+'</p></div><div><span class="small">発言数</span><p>'+stat(r.eventCount)+'</p></div><div><span class="small">次の行動</span><p>'+txt(r.nextAction??r.summary)+'</p></div></div>';
@@ -211,7 +227,7 @@
   const d=detailCache.get(r.id);let body='<p class="empty">本文を取得中、または未接続。</p>';
   if(d?.error)body='<p class="alert">本文を取得できません。権限や接続を確認して読み直してください。</p><button class="soft" data-retry="'+esc(r.id)+'">読み直す</button>';
   else if(d){
-   const events=arr(d.events);body='<p class="small" style="margin-top:12px">発言（原文の並び順） '+events.length+'件'+(integer(r.eventCount)&&events.length!==r.eventCount?'｜索引と差あり・未確認':'')+'</p>'+events.map(e=>'<article class="event"><div class="tag">'+avatar(e.author)+'<strong>'+who(e.author)+'</strong>'+'<span class="tag-pill">'+txt(e.kind??'種類未確認')+'</span>'+'<span class="small">'+clock(e.at)+'</span>'+(e.status?statusPill(e.status):'')+'</div><p class="small id-label">ID：'+txt(e.id)+(e.replyTo?'｜返信先 '+esc(e.replyTo):'')+(e.supersedes?'｜失効先 '+esc(e.supersedes):'')+'</p><p class="long">'+txt(e.body,'本文未確認')+'</p>'+(arr(e.materials).length?'<div class="link-row">'+e.materials.map((m,i)=>link(m.url??m,'材料 '+(i+1))).join('')+'</div>':'')+'</article>').join('')+(events.length?'':'<p class="empty">発言は未確認</p>');
+   const events=arr(d.events);body='<p class="small" style="margin-top:12px">発言（原文の並び順） '+events.length+'件'+(integer(r.eventCount)&&events.length!==r.eventCount?'｜索引と差あり・未確認':'')+'</p>'+events.map(e=>'<article class="event"><div class="tag">'+avatar(e.author)+'<strong>'+who(e.author)+'</strong>'+'<span class="tag-pill">'+txt(e.kind??'種類未確認')+'</span>'+'<span class="small">'+clock(e.at)+'</span>'+(e.status?statusPill(e.status):'')+'</div><p class="small id-label">ID：'+txt(e.id)+(e.replyTo?'｜返信先 '+esc(e.replyTo):'')+(e.supersedes?'｜失効先 '+esc(e.supersedes):'')+'</p><div class="ev-body">'+fmtBody(e.body)+'</div>'+(arr(e.materials).length?'<div class="link-row">'+e.materials.map((m,i)=>link(m.url??m,'材料 '+(i+1))).join('')+'</div>':'')+'</article>').join('')+(events.length?'':'<p class="empty">発言は未確認</p>');
   }
   $('detail-content').innerHTML=info+decision+body+(r.status==='恵一さん待ち'?'<p class="answer">答えは藤田さんへ。画面からの送信はできません。</p>':'')+(r.sourceUrl?'<div class="link-row">'+link(r.sourceUrl,'正本を見る')+'</div>':'<p class="small">正本へのリンク：未確認</p>');
  }
