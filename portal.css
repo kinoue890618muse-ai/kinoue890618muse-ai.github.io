@@ -437,3 +437,13 @@ body:has(#gate:not([hidden])) .headbar{display:none}
   .rail .ico{display:none}
   .rail-info{border-top:0;padding:20px 4px 0}
 }
+
+/* v1.9 all-white background (2026-12-31) */
+:root{--canvas:#ffffff;--wash:#ffffff;--quiet:#ffffff;--muted-surface:#ffffff}
+body{background:#ffffff}
+.hero{background:#ffffff}
+.gate{background:#ffffff}
+.card{background:#ffffff}
+.decision{background:#ffffff}
+.avatar{background:#ffffff}
+.hero .people{background:#ffffff}
