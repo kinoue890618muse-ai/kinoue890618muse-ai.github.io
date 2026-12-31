@@ -693,3 +693,47 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 
 /* v2.27 status pills white background (2026-12-31) */
 .tag-pill{background:#fff}
+
+/* Hiro accessibility / layout proposal, baseline 20261231-54; not deployed. */
+.today-item .over-badge{position:static;display:inline-flex;align-items:center;flex:none;font-size:12px;line-height:18px;white-space:nowrap}
+.today-item .today-main{flex:1 1 0;min-width:0}
+.today-item .title{display:block;overflow-wrap:anywhere}
+.today-item .prog-meta{gap:6px 8px;align-items:center}
+.today-item .prog-next{flex:1 1 100%;min-width:0}
+.id-label,.filters .small,.filters .search,.filterline button,.filters select,.search::placeholder,.ptab,.sort-btn,.refresh-glyph,.refresh-icon-btn{color:#525252;font-size:12px}
+.refresh-icon-btn .ico{stroke:#525252;color:#525252}
+.filterline button[aria-pressed=true]{color:var(--primary-deep)}
+.filterline button,.filters .search,.filters select,.sort-btn,.refresh-icon-btn,.pnav.sm{min-height:44px;min-width:44px}
+.filterline button,.filters .search,.filters select{border-color:#868686}
+.refresh-icon-btn{width:44px;height:44px}
+.pnav.sm{width:44px;height:44px}
+.refresh-glyph{font-size:19px}
+.ptab{font-size:14px}
+.tag-pill,.next-label,.cat-jp{font-size:12px}
+button.stat-pill{min-height:44px;min-width:44px}
+.detail-meta.compact-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:0 0 12px}
+.compact-meta>div{min-height:0;padding:8px 10px}
+.compact-meta .small{font-size:12px;line-height:17px;margin-bottom:3px}
+.compact-meta p{font-size:14px;line-height:20px}
+.compact-meta .detail-next{grid-column:1/-1}
+.detail-secondary{margin-top:16px;color:#525252;overflow-wrap:anywhere}
+.detail-secondary p{margin:4px 0}
+#detail-content>p.small{margin:12px 0 4px!important}
+.ev-body,.ev-p,.ev-list li,.ev-h,.ev-subject{font-size:16px;line-height:26px}
+@media(max-width:767px){
+ .detail{padding:16px 12px}
+ .detail h2{font-size:21px;line-height:28px}
+ .compact-meta>div{padding:6px 8px}
+ .compact-meta .small{margin-bottom:2px}
+ .compact-meta p{font-size:13px;line-height:19px}
+ .compact-meta .label{font-size:12px;padding:2px 4px}
+ .today-item .row-button{gap:10px}
+ .event{padding:12px}
+}
+@media(max-width:359px){
+ .detail-meta.compact-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact-meta>div:nth-child(3){grid-column:1/-1}
+}
+
+/* v2.28 month count below date on small screens (Misuzu finding 2027-01-01) */
+@media(max-width:767px){.pm-top{flex-direction:column;align-items:flex-start;gap:1px}.pm-count{font-size:12px}}
