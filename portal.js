@@ -8,7 +8,7 @@
  const arr=x=>Array.isArray(x)?x:[];
  const integer=x=>Number.isSafeInteger(x)&&x>=0;
  const stat=x=>integer(x)?String(x):'未確認';
- const allowed=new Set(['受付','作業中','納品','検品','反映','完了','恵一さん待ち','保留','取り下げ']);
+ const allowed=new Set(['受付','着手','作業中','納品','検品','反映','待ち','完了','恵一さん待ち','保留','取り下げ']);
  const closed=new Set(['完了','取り下げ']);
  const wait=new Set(['恵一さん待ち','保留','納品']);
  const names={'藤田':'ことね','篠澤':'広','美鈴':'美鈴','倉本':'千奈','恵一さん':'恵一さん'};
