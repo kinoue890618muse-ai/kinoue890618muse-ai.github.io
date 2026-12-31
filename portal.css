@@ -532,3 +532,12 @@ body{background:#ffffff}
 .pd-count{display:inline-flex;align-items:center;gap:4px;justify-content:center}
 .prange{display:flex;align-items:center;justify-content:center;gap:14px}
 .pnav.sm{width:32px;height:32px;min-width:32px;min-height:32px;font-size:16px}
+
+/* v2.7 category heads outside frames, avatar border (2026-12-31) */
+.cat-head{text-align:center;margin:32px 0 14px}
+.cat-head:first-child{margin-top:8px}
+.cat-en{font-size:22px;line-height:28px;font-weight:800;letter-spacing:.14em}
+.cat-jp{font-size:12px;line-height:16px;color:var(--sub);letter-spacing:.24em;margin-top:3px}
+.avatar{border-color:var(--line)}
+.pavatars .avatar{border-color:var(--line)}
+.decision-top{justify-content:flex-end}
