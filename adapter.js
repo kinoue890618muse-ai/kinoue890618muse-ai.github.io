@@ -47,6 +47,12 @@
     if (!index || typeof index !== 'object' || !Array.isArray(index.requests)) throw new Error('index shape invalid');
     const snap = { ...index };
     snap.state = 'ready';
+    snap.avatars = Object.assign({}, snap.avatars, {
+      'ことね': 'assets/face-kotone.webp.svg',
+      '美鈴': 'assets/face-misuzu.webp.svg',
+      '広': 'assets/face-hiro.webp.svg',
+      '千奈': 'assets/face-chinna.webp.svg'
+    });
     if (!Array.isArray(snap.rules)) {
       snap.rules = [{
         id: 'team-rules',
@@ -64,39 +70,60 @@
     return toSnapshot(await driveGetJson(INDEX_FILE_ID));
   }
 
-  async function onLogin() {
-    try {
-      await loadGis();
-      if (!tokenClient) {
+  function saveToken(tok, expiresIn) {
+    try { sessionStorage.setItem('prism-token', JSON.stringify({ t: tok, exp: Date.now() + (Number(expiresIn) || 3300) * 1000 })); } catch (e) {}
+  }
+  function readToken() {
+    try { const j = JSON.parse(sessionStorage.getItem('prism-token') || 'null'); if (j && j.t && j.exp > Date.now() + 30000) return j.t; } catch (e) {}
+    return null;
+  }
+  async function enterWithToken() {
+    const token = ui.setSession('authorized');
+    ui.setStatus('loading', null, token);
+    try { ui.setSnapshot(await loadAndMapIndex(), token); }
+    catch (e) { ui.setStatus('error', '索引を取得できません', token); }
+  }
+  function ensureClient() {
+    if (!tokenClient) {
         tokenClient = google.accounts.oauth2.initTokenClient({
           client_id: CLIENT_ID,
           scope: SCOPE,
           callback: async (resp) => {
             if (resp.error) { ui.setSession('error'); return; }
             accessToken = resp.access_token;
+            saveToken(resp.access_token, resp.expires_in);
             localStorage.setItem('prism-last-login', new Date().toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}));
-            const token = ui.setSession('authorized');
-            ui.setStatus('loading', null, token);
-            try {
-              ui.setSnapshot(await loadAndMapIndex(), token);
-            } catch (e) {
-              ui.setStatus('error', '索引を取得できません', token);
-            }
+            await enterWithToken();
           },
           error_callback: () => { ui.setSession('error'); }
         });
-      }
-      tokenClient.requestAccessToken();
+    }
+    return tokenClient;
+  }
+  async function onLogin() {
+    try {
+      await loadGis();
+      ensureClient().requestAccessToken();
     } catch (e) {
       ui.setSession('error');
     }
   }
+  // 開いたとき：保存済みトークンが生きていればそのまま入る。なければ静かに取得を試みる
+  (async () => {
+    const saved = readToken();
+    if (saved) { accessToken = saved; enterWithToken(); return; }
+    try {
+      await loadGis();
+      ensureClient().requestAccessToken({ prompt: '' });
+    } catch (e) { /* ログイン画面のまま */ }
+  })();
 
   async function onLogout() {
     if (accessToken && window.google && google.accounts && google.accounts.oauth2) {
       try { google.accounts.oauth2.revoke(accessToken); } catch (e) { /* already gone */ }
     }
     accessToken = null;
+    try { sessionStorage.removeItem('prism-token'); } catch (e) {}
     detailsCache = null;
     rulesCache = null;
   }
