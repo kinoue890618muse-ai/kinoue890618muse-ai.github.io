@@ -670,3 +670,11 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .refresh-icon-btn:disabled{opacity:.45;cursor:default;background:transparent}
 .refresh-icon-btn .ico{width:18px;height:18px}
 .rail-info{margin-top:auto;padding-top:14px}
+
+/* v2.24 thread frames only, refresh icon gray (2026-12-31) */
+.thread{color:var(--ink);border-color:#e8ebee}
+.thread h3{color:var(--ink)}
+.thread .thread-meta{color:var(--sub)}
+.thread[aria-pressed="true"]{border-color:#3c4043}
+.refresh-icon-btn{color:#8a94a0}
+.refresh-icon-btn .ico{stroke:#8a94a0;color:#8a94a0}
