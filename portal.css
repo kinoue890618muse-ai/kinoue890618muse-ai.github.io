@@ -511,3 +511,7 @@ body{background:#ffffff}
 .pm-cell{background:#f5f5f5}
 .pm-cell.empty{background:transparent}
 .pday-wx .wx{font-size:15px}
+
+/* v2.3 planner flush under header (2026-12-31) */
+.planner{margin-top:-24px}
+@media(max-width:767px){.planner{margin-top:-16px}}
