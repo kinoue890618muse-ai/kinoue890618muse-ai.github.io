@@ -447,3 +447,8 @@ body{background:#ffffff}
 .decision{background:#ffffff}
 .avatar{background:#ffffff}
 .hero .people{background:#ffffff}
+
+/* v2.0 top page single column, PC and mobile (2026-12-31) */
+.grid{grid-template-columns:minmax(0,1fr)}
+.grid>*{grid-column:1/-1!important}
+@media(max-width:767px){.grid{display:grid}}
