@@ -51,7 +51,7 @@
   $('gate-login').textContent=hooks.onLogin?'ログイン':'接続準備中';
   $('session-label').textContent=mode==='demo'?'ダミー試験':session==='authorized'?'閲覧専用':'未ログイン';
   $('refresh').disabled=!hooks.refresh;
-  $('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':session==='error'?'認証の状態を確認できません。再試行してください。':'';
+  $('last-login').textContent=localStorage.getItem('prism-last-login')?'LAST LOGIN：'+localStorage.getItem('prism-last-login'):'';$('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':session==='error'?'認証の状態を確認できません。再試行してください。':'';
  }
  // The owner-authentication and real access decision must be made by Kotone's adapter.
  function setSession(state){generation++;if(state!=='authorized'){mode='production';session=['denied','error','signed-out'].includes(state)?state:'signed-out';pendingHash=null;clearDOM();setGate();return generation}

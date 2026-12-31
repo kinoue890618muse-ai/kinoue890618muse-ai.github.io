@@ -74,6 +74,7 @@
           callback: async (resp) => {
             if (resp.error) { ui.setSession('error'); return; }
             accessToken = resp.access_token;
+            localStorage.setItem('prism-last-login', new Date().toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}));
             const token = ui.setSession('authorized');
             ui.setStatus('loading', null, token);
             try {

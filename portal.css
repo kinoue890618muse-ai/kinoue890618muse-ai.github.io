@@ -408,3 +408,8 @@ body:has(#gate:not([hidden])) .headbar{display:none}
 #gate-msg:empty{display:none}
 .gate-card{justify-items:center;text-align:center}
 .gate-card .primary{min-width:200px}
+
+/* v1.4 gate square-ish, more vertical room (2026-12-31) */
+.gate-card{width:min(100%,420px);min-height:420px;align-content:center;padding:56px 40px;gap:20px}
+.gate-logo{width:min(300px,80vw);height:auto;object-fit:contain}
+#last-login{color:var(--sub);letter-spacing:.04em}
