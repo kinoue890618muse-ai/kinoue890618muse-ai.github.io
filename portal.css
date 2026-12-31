@@ -560,3 +560,11 @@ body{background:#ffffff}
 .tag-pill{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:11px;line-height:18px;color:var(--ink)}
 .prog-due{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--sub)}
 .prog-bar{margin-top:8px}
+
+/* v2.10 status pills, NEXT decoration (2026-12-31) */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat-pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;line-height:20px;background:#fff}
+.stat-pill b{margin-left:2px}
+.prog-next{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.next-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--primary-deep)}
+.next-arrow{width:14px;height:14px;color:var(--primary-deep)}
