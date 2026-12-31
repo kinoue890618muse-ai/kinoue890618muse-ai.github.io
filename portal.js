@@ -117,7 +117,7 @@
  function statusCounts(list){return ['受付','作業中','納品','検品','反映','恵一さん待ち','保留'].map(s=>'<span class="stat">'+s+' <b>'+list.filter(r=>r.status===s).length+'</b></span>').join('')}
  /* ===== Planner band (v2.1, 2026-12-31): MONTH / WEEK / DAY tabs at the top of home.
     Deadlines come from snapshot.requests (active only). Weather: Open-Meteo, Kyoto. */
- const WD=['日','月','火','水','木','金','土'];
+ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  const parseDayStr=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
  const fmtDayStr=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
  const addDays=(s,n)=>fmtDayStr(parseDayStr(s)+n*86400000);
@@ -125,7 +125,9 @@
  const mdLabel=s=>{const p=s.split('-');return Number(p[1])+'月'+Number(p[2])+'日'};
  const ymLabel=s=>{const p=s.split('-');return Number(p[0])+'年'+Number(p[1])+'月'};
  function dueMap(){const m=new Map();for(const r of entries()){if(!isActive(r)||!validDate(r.deadline))continue;const d=day(r.deadline);if(!m.has(d))m.set(d,[]);m.get(d).push(r)}for(const list of m.values())list.sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline)||a.id.localeCompare(b.id));return m}
- const wxWord=c=>c===0||c===1?'晴':c===2||c===3?'曇':c===45||c===48?'霧':(c>=71&&c<=77)||c===85||c===86?'雪':c>=95?'雷雨':'雨';
+ const WX_SVG={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',cloud:'<path d="M17.5 18a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.7 1.3A4 4 0 0 0 7 18h10.5z"/>',rain:'<path d="M17.5 15a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.7 1.3A4 4 0 0 0 7 15h10.5z"/><path d="M8 18l-1 2M12.5 18l-1 2M17 18l-1 2"/>',snow:'<path d="M17.5 15a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.7 1.3A4 4 0 0 0 7 15h10.5z"/><path d="M8 19h.01M12 20h.01M16 19h.01M10 17.5h.01M14 17.5h.01"/>',fog:'<path d="M17.5 14a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.7 1.3A4 4 0 0 0 7 14h10.5z"/><path d="M5 18h14M7 21h10"/>',storm:'<path d="M17.5 14a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.7 1.3A4 4 0 0 0 7 14h10.5z"/><path d="M12 15l-2 4h3l-2 3"/>'};
+ const wxKind=c=>c===0||c===1?'sun':c===2||c===3?'cloud':c===45||c===48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'rain';
+ const wxIcon=c=>'<svg class="wx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+WX_SVG[wxKind(c)]+'</svg>';
  function loadWeather(){
   if(weatherTried)return;weatherTried=true;
   fetch('https://api.open-meteo.com/v1/forecast?latitude=35.0116&longitude=135.7681&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=16')

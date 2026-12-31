@@ -501,3 +501,13 @@ body{background:#ffffff}
   .pday-card{padding:10px 6px 12px}
   .pday-card .pd-date{font-size:22px;line-height:28px}
 }
+
+/* v2.2 planner: weather icons, English weekdays, all-gray band (2026-12-31) */
+.planner{width:100vw;margin-left:calc(50% - 50vw);border-radius:0;padding-left:max(20px,calc(50vw - 588px));padding-right:max(20px,calc(50vw - 588px))}
+.wx-ico{width:22px;height:22px;vertical-align:-5px;color:var(--ink)}
+.wx-sm .wx-ico{width:15px;height:15px;vertical-align:-3px}
+.pday-card{background:#f5f5f5}
+.pday-card:hover{background:#f5f5f5}
+.pm-cell{background:#f5f5f5}
+.pm-cell.empty{background:transparent}
+.pday-wx .wx{font-size:15px}
