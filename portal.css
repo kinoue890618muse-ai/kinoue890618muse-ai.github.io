@@ -545,3 +545,18 @@ body{background:#ffffff}
 /* v2.8 category head spacing like reference (2026-12-31) */
 .cat-en{letter-spacing:.22em;text-indent:.22em}
 .cat-jp{margin-top:10px;letter-spacing:.34em;text-indent:.34em;font-size:11px}
+
+/* v2.9 week scrollbar, tighter category spacing, progress items (2026-12-31) */
+.pweek{scrollbar-width:thin;scrollbar-color:#e6e6e6 transparent}
+.pweek::-webkit-scrollbar{height:5px}
+.pweek::-webkit-scrollbar-thumb{background:#e6e6e6;border-radius:99px}
+.pweek::-webkit-scrollbar-track{background:transparent}
+.cat-en{letter-spacing:.12em;text-indent:.12em}
+.cat-jp{letter-spacing:.2em;text-indent:.2em}
+.cap-who{display:flex;align-items:center;gap:8px}
+.prog-item{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;background:#fff}
+.prog-top{display:flex;align-items:center;gap:10px}
+.prog-meta{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.tag-pill{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:11px;line-height:18px;color:var(--ink)}
+.prog-due{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--sub)}
+.prog-bar{margin-top:8px}
