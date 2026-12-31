@@ -28,7 +28,7 @@
  const section=(name,ico)=>'<div class="section">'+icon(ico)+'<h2>'+name+'</h2></div>';
  const cardtitle=(name,ico,extra='')=>'<div class="cardtitle">'+icon(ico)+'<h2>'+name+'</h2>'+extra+'</div>';
  let mode='production', session='signed-out', generation=0, hooks={}, snapshot=null, active=null, view='home', filter='all', detailCache=new Map(), ruleCache=new Map(), detailSerial=0, ruleSerial=0, pendingHash=null, lastFocus=null;
- let plannerMode='week', plannerDay=null, weatherByDay=null, weatherTried=false;
+ let plannerMode='week', plannerDay=null, weatherByDay=null, weatherTried=false, plannerWeekOffset=0, plannerMonthOffset=0;
  const now=()=>mode==='demo'&&validDate(snapshot?.now)?Date.parse(snapshot.now):Date.now();
  const entries=()=>snapshot?.requests??[];
  const live=()=>session==='authorized'||mode==='demo';
@@ -39,7 +39,7 @@
  const waiting=r=>isActive(r)&&wait.has(r.status);
  const freshness=()=>validDate(snapshot?.generatedAt)?'索引 '+clock(snapshot.generatedAt):'索引の生成時刻：未確認';
  function clearDOM(){
-  snapshot=null; active=null; plannerMode='week'; plannerDay=null; detailCache.clear();ruleCache.clear();detailSerial++;ruleSerial++;
+  snapshot=null; active=null; plannerMode='week'; plannerDay=null; plannerWeekOffset=0; plannerMonthOffset=0; detailCache.clear();ruleCache.clear();detailSerial++;ruleSerial++;
   ['home-content','threads','detail-content','rules-content','list-count','board-description','global-alert','rail-freshness'].forEach(id=>$(id).textContent='');
   $('owner').replaceChildren(new Option('全員',''));$('search').value='';filter='all';$('app').hidden=true;$('mobile-nav').hidden=true;
   view='home';document.querySelectorAll('[data-view]').forEach(e=>e.dataset.view==='home'?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!=='home');
@@ -51,7 +51,7 @@
   $('gate-login').disabled=!hooks.onLogin;
   $('gate-login').textContent=hooks.onLogin?'ログイン':'接続準備中';
   $('refresh').disabled=!hooks.refresh;
-  $('last-login').textContent=localStorage.getItem('prism-last-login')?'LAST LOGIN：'+localStorage.getItem('prism-last-login'):'';$('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':session==='error'?'認証の状態を確認できません。再試行してください。':'';
+  $('last-login').textContent=localStorage.getItem('prism-last-login')?'LAST LOGIN：'+localStorage.getItem('prism-last-login'):'';$('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':'';
  }
  // The owner-authentication and real access decision must be made by Kotone's adapter.
  function setSession(state){generation++;if(state!=='authorized'){mode='production';session=['denied','error','signed-out'].includes(state)?state:'signed-out';pendingHash=null;clearDOM();setGate();return generation}
@@ -137,21 +137,23 @@
  }
  function wxHTML(s,cls){const w=weatherByDay?.[s];if(!w||!Number.isFinite(w.code))return '';const temp=Number.isFinite(w.hi)&&Number.isFinite(w.lo)?'<span class="wx-temp">'+Math.round(w.hi)+'°/'+Math.round(w.lo)+'°</span>':'';return '<span class="wx '+(cls??'')+'"><span class="wx-word">'+wxIcon(w.code)+'</span>'+temp+'</span>'}
  function ownerFaces(list){const seen=new Map();for(const r of list){const disp=names[r.owner]??r.owner??'';if(disp&&!seen.has(disp))seen.set(disp,disp.slice(0,1))}return [...seen].map(([n,ch])=>avatar(n,ch)).join('')}
+ const DUE_ICON='<svg class="due-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1z" opacity=".92"/><circle cx="17.5" cy="17.5" r="5.2" fill="#fff"/><path d="M17.5 14.6v3l2 1.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
  function plannerWeek(due,todayStr){
+  const start=addDays(todayStr,plannerWeekOffset*7);
   let cards='';
-  for(let i=0;i<7;i++){const s=addDays(todayStr,i),list=due.get(s)??[],isToday=s===todayStr;
-   cards+='<button class="pday-card'+(isToday?' today':'')+'" data-pday="'+s+'"><span class="pd-name">'+(isToday?'Today':wdOf(s))+'</span><span class="pd-date">'+Number(s.split('-')[2])+'</span>'+wxHTML(s)+'<span class="pd-count">'+(list.length?'期限 '+list.length+'件':'なし')+'</span>'+(list.length?'<span class="pavatars">'+ownerFaces(list)+'</span>':'')+'</button>';
+  for(let i=0;i<7;i++){const s=addDays(start,i),list=due.get(s)??[],isToday=s===todayStr;
+   cards+='<button class="pday-card'+(isToday?' today':'')+'" data-pday="'+s+'"><span class="pd-name">'+(isToday?'Today':wdOf(s))+'</span><span class="pd-date">'+Number(s.split('-')[2])+'</span>'+wxHTML(s)+'<span class="pd-count">'+(list.length?DUE_ICON+'<span>'+list.length+'件</span>':'なし')+'</span><span class="pavatars">'+(list.length?ownerFaces(list):'')+'</span></button>';
   }
-  return '<p class="prange">'+mdLabel(todayStr)+' 〜 '+mdLabel(addDays(todayStr,6))+'</p><div class="pweek">'+cards+'</div>';
+  return '<p class="prange"><button class="pnav sm" data-pwnav="-1" aria-label="前の週">‹</button><span>'+mdLabel(start)+' 〜 '+mdLabel(addDays(start,6))+'</span><button class="pnav sm" data-pwnav="1" aria-label="次の週">›</button></p><div class="pweek">'+cards+'</div>';
  }
  function plannerMonth(due,todayStr,selStr){
-  const first=todayStr.slice(0,8)+'01',startWd=new Date(parseDayStr(first)).getUTCDay(),dim=fmtDayStr(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),0)).split('-')[2];
+  const base=new Date(parseDayStr(todayStr));const target=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth()+plannerMonthOffset,1));const first=fmtDayStr(target.getTime()),startWd=target.getUTCDay(),dim=fmtDayStr(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).split('-')[2];
   let cells=WD.map(w=>'<span class="pm-wd">'+w+'</span>').join('');
   for(let i=0;i<startWd;i++)cells+='<span class="pm-cell empty"></span>';
   for(let d=1;d<=Number(dim);d++){const s=first.slice(0,8)+String(d).padStart(2,'0'),list=due.get(s)??[];
    cells+='<button class="pm-cell'+(s===todayStr?' today':'')+(s===selStr?' sel':'')+'" data-pday="'+s+'"><span class="pm-top"><span class="pm-date">'+d+'</span>'+(list.length?'<span class="pm-count">'+list.length+'件</span>':'')+'</span>'+wxHTML(s,'wx-sm')+'</button>';
   }
-  return '<p class="prange">'+ymLabel(todayStr)+'</p><div class="pmonth">'+cells+'</div>';
+  return '<p class="prange"><button class="pnav sm" data-pmnav="-1" aria-label="前の月">‹</button><span>'+ymLabel(first)+'</span><button class="pnav sm" data-pmnav="1" aria-label="次の月">›</button></p><div class="pmonth">'+cells+'</div>';
  }
  function plannerDayView(due,selStr){
   const list=due.get(selStr)??[];
@@ -225,6 +227,8 @@
  if(!live())return;
  if(b.dataset.view){history.replaceState(null,'',location.pathname+location.search);selectView(b.dataset.view);return}
  if(b.dataset.ptab){plannerMode=b.dataset.ptab;renderHome();return}
+ if(b.dataset.pwnav){plannerWeekOffset+=Number(b.dataset.pwnav);renderHome();return}
+ if(b.dataset.pmnav){plannerMonthOffset+=Number(b.dataset.pmnav);renderHome();return}
  if(b.dataset.pnav){plannerDay=addDays(plannerDay??day(now()),Number(b.dataset.pnav));renderHome();return}
  if(b.dataset.pday){plannerDay=b.dataset.pday;plannerMode='day';renderHome();window.scrollTo(0,0);return}
  if(b.dataset.open||b.dataset.thread){openRequest(b.dataset.open??b.dataset.thread);return}

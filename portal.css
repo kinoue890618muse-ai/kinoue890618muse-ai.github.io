@@ -524,3 +524,11 @@ body{background:#ffffff}
 .planner{background:#ffffff;box-shadow:none;clip-path:none}
 .pday-card{background:#ffffff}
 .pm-cell{background:#ffffff}
+
+/* v2.6 fixed card layout, due icon, small nav (2026-12-31) */
+.pday-card{grid-template-rows:18px 34px 24px 20px 28px;align-items:center}
+.pday-card .pavatars{min-height:28px;align-items:center}
+.due-ico{width:15px;height:15px;vertical-align:-2px;color:var(--primary-deep)}
+.pd-count{display:inline-flex;align-items:center;gap:4px;justify-content:center}
+.prange{display:flex;align-items:center;justify-content:center;gap:14px}
+.pnav.sm{width:32px;height:32px;min-width:32px;min-height:32px;font-size:16px}
