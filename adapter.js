@@ -7,10 +7,12 @@
   const SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
   const INDEX_FILE_ID = '1T04W_-wCEX8neANx81tc-A8iUuus5cgm';
   const DETAILS_FILE_ID = '1JkjcDEWc25JYmxBXCVCR7gXroI_T63aq';
+  const RULES_FILE_ID = '1jp_yUD18A5y-yqtYjcjobekuDJcdrS1K';
   const ui = window.PRISMPortal;
   let accessToken = null;
   let tokenClient = null;
   let detailsCache = null;
+  let rulesCache = null;
 
   function loadGis() {
     return new Promise((resolve, reject) => {
@@ -33,10 +35,28 @@
     return r.json();
   }
 
+  async function driveGetText(fileId) {
+    if (!accessToken) throw new Error('not signed in');
+    const r = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media',
+      { headers: { Authorization: 'Bearer ' + accessToken } });
+    if (!r.ok) throw new Error('Drive read failed: HTTP ' + r.status);
+    return r.text();
+  }
+
   function toSnapshot(index) {
     if (!index || typeof index !== 'object' || !Array.isArray(index.requests)) throw new Error('index shape invalid');
     const snap = { ...index };
     snap.state = 'ready';
+    if (!Array.isArray(snap.rules)) {
+      snap.rules = [{
+        id: 'team-rules',
+        title: 'PRISM チームルール',
+        version: '現行版',
+        status: '現行',
+        updatedAt: '2026-12-31T13:06:48+09:00',
+        url: 'https://drive.google.com/file/d/' + RULES_FILE_ID + '/view'
+      }];
+    }
     return snap;
   }
 
@@ -77,6 +97,7 @@
     }
     accessToken = null;
     detailsCache = null;
+    rulesCache = null;
   }
 
   ui.configure({
@@ -93,6 +114,10 @@
       if (!d || d.id !== requestId || !Array.isArray(d.events)) throw new Error('detail not found: ' + requestId);
       return d;
     },
-    loadRule: async () => null
+    loadRule: async (ruleId) => {
+      if (ruleId !== 'team-rules') return null;
+      if (!rulesCache) rulesCache = await driveGetText(RULES_FILE_ID);
+      return rulesCache;
+    }
   });
 })();
