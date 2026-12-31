@@ -630,3 +630,13 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .ev-list{margin:4px 0 8px;padding-left:20px}
 .ev-list li{margin:3px 0;line-height:1.7}
 .ev-p{margin:4px 0;line-height:1.8}
+
+/* v2.20 quiet board filters (2026-12-31) */
+.filters{gap:6px;margin:12px 0}
+.filters .small{color:#a7b0b9;font-size:11px}
+.search{border-color:#e8ebee;color:#8a94a0;font-size:12px;min-height:36px;padding:6px 10px}
+.search::placeholder{color:#b6bec7}
+.filterline{gap:6px}
+.filterline button{border-color:#e8ebee;color:#8a94a0;font-size:11px;font-weight:500;padding:4px 10px;min-height:30px;background:#fff}
+.filterline button[aria-pressed="true"]{border-color:#c9d6ea;color:var(--primary-deep);background:#f5f8fd}
+.filters select{border-color:#e8ebee;color:#8a94a0;font-size:12px;min-height:36px;padding:6px 10px;background:#fff;border-radius:6px;width:100%}
