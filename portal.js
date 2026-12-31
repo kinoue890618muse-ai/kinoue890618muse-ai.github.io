@@ -11,7 +11,7 @@
  const allowed=new Set(['受付','作業中','納品','検品','反映','完了','恵一さん待ち','保留','取り下げ']);
  const closed=new Set(['完了','取り下げ']);
  const wait=new Set(['恵一さん待ち','保留','納品']);
- const names={'藤田':'ことね','篠澤':'広','美鈴':'美鈴','恵一さん':'恵一さん'};
+ const names={'藤田':'ことね','篠澤':'広','美鈴':'美鈴','倉本':'千奈','恵一さん':'恵一さん'};
  const who=x=>txt(names[x]??x);
  const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
  const validDate=x=>typeof x==='string'&&x!==''&&Number.isFinite(Date.parse(x));
