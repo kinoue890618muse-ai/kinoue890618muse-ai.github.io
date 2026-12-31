@@ -583,3 +583,14 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 
 /* v2.13 smaller deadline time (2026-12-31) */
 .deadline time{font-size:16px;line-height:22px}
+
+/* v2.14 NEXT stays horizontal on mobile, today items (2026-12-31) */
+@media(max-width:767px){.prog-meta{flex-direction:row;align-items:center}}
+.prog-next{flex:1 1 160px;min-width:0}
+.today-item .row-button{display:flex;gap:14px;align-items:flex-start}
+.today-left{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.today-time{display:inline-flex;align-items:center;gap:4px;font-size:17px;font-weight:700;color:var(--primary-deep)}
+.today-time .ico{width:16px;height:16px}
+.today-main{display:block;min-width:0}
+.today-main .title{font-weight:600}
+.today-wx{margin-bottom:10px;color:var(--sub);font-size:13px}

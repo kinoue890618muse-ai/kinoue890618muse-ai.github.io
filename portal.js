@@ -165,8 +165,8 @@
  function plannerHTML(){
   const todayStr=day(now()),selStr=plannerDay??todayStr,due=dueMap();
   const tab=(m,label)=>'<button class="ptab" data-ptab="'+m+'" aria-pressed="'+String(plannerMode===m)+'">'+label+'</button>';
-  const body=plannerMode==='month'?plannerMonth(due,todayStr,selStr):plannerMode==='day'?plannerDayView(due,selStr):plannerWeek(due,todayStr);
-  return '<div class="planner"><div class="ptabs" role="group" aria-label="カレンダー表示の切り替え">'+tab('month','MONTH')+tab('week','WEEK')+tab('day','DAY')+'</div><div class="pbody">'+body+'</div></div>';
+  const body=plannerMode==='month'?plannerMonth(due,todayStr,selStr):plannerWeek(due,todayStr);
+  return '<div class="planner"><div class="ptabs" role="group" aria-label="カレンダー表示の切り替え">'+tab('month','MONTH')+tab('week','WEEK')+'</div><div class="pbody">'+body+'</div></div>';
  }
  const catHead=(en,jp)=>'<div class="cat-head"><p class="cat-en">'+en+'</p><p class="cat-jp">'+jp+'</p></div>';
  function renderHome(){
@@ -183,7 +183,7 @@
   loadWeather();
   $('home-content').innerHTML=plannerHTML()+
   catHead('PENDING','恵一さんを待ってる')+'<article id="decision-card" class="card decision"><div class="decision-top"><span class="count">'+(canCount?ds.length:'—')+'<span class="small">件'+(!healthy()&&canCount?'（判明分）':'')+'</span></span></div>'+(ds.length?ds.map(decisionBlock).join(''):sectionEmpty('今日決めることはありません'))+'</article>'+
-  catHead("TODAY'S TASK",'今日のお仕事')+'<article id="deadline-card" class="card calendar"><div class="deadline-list">'+(dueRows.length?dueRows.slice(0,2).map(deadlineRow).join(''):sectionEmpty('今日の期限はありません'))+'</div>'+(dueRows.length>2?'<button class="soft due-more" data-filter-open="today">残り '+(dueRows.length-2)+'件を見る　›</button>':'')+(over.length?'<button class="soft due-more overdue" data-filter-open="overdue">期限超過 '+over.length+'件　›</button>':'')+'</article>'+
+  catHead("TODAY'S TASK",'今日のお仕事')+'<article id="deadline-card" class="card calendar">'+(wxHTML(day(now()))?'<p class="today-wx">京都 '+wxHTML(day(now()))+'</p>':'')+'<div class="deadline-list">'+(dueRows.length?dueRows.slice(0,2).map(r=>'<div class="prog-item today-item"><button class="row-button" data-open="'+esc(r.id)+'"><span class="today-left"><span class="today-time">'+icon('clock')+'<span>'+hour(r.deadline)+'</span></span>'+avatar(r.owner)+'</span><span class="today-main"><span class="title">'+txt(r.title)+'</span><span class="prog-meta"><span class="tag-pill">'+status(r.status)+'</span>'+nextHTML(r)+'</span></span></button></div>').join(''):sectionEmpty('今日の期限はありません'))+'</div>'+(dueRows.length>2?'<button class="soft due-more" data-filter-open="today">残り '+(dueRows.length-2)+'件を見る　›</button>':'')+(over.length?'<button class="soft due-more overdue" data-filter-open="overdue">期限超過 '+over.length+'件　›</button>':'')+'</article>'+
   catHead("MEMBER'S TASK",'メンバーが今日やること')+'<article class="card">'+faces+'</article>'+
   catHead("MEMBER'S WORKLOAD",'メンバーの作業量')+'<article class="card">'+capacities+'</article>'+
   catHead('NOW DOING','進行中のお仕事')+'<article class="card"><p><b>'+count(activeRows.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(activeRows,'doing')+'</div>':'')+(progressRows||sectionEmpty('この状態の依頼なし'))+'<button class="soft" style="margin-top:16px" data-filter-open="active">進行中をすべて見る　›</button></article>'+
@@ -237,7 +237,7 @@
  if(b.dataset.pwnav){plannerWeekOffset+=Number(b.dataset.pwnav);renderHome();return}
  if(b.dataset.pmnav){plannerMonthOffset+=Number(b.dataset.pmnav);renderHome();return}
  if(b.dataset.pnav){plannerDay=addDays(plannerDay??day(now()),Number(b.dataset.pnav));renderHome();return}
- if(b.dataset.pday){plannerDay=b.dataset.pday;plannerMode='day';renderHome();window.scrollTo(0,0);return}
+ if(b.dataset.pday){const diff=Math.round((parseDayStr(b.dataset.pday)-parseDayStr(day(now())))/86400000);plannerWeekOffset=Math.floor(diff/7);plannerMode='week';renderHome();return}
  if(b.dataset.open||b.dataset.thread){openRequest(b.dataset.open??b.dataset.thread);return}
  if(b.dataset.filterOpen){$('owner').value='';$('search').value='';selectView('board');applyFilter(b.dataset.filterOpen);return}
  if(b.dataset.filter){applyFilter(b.dataset.filter);return}
