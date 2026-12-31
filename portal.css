@@ -657,3 +657,16 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .rule-p{margin:8px 0;line-height:1.9}
 .rule-note{background:var(--wash);border-radius:8px;padding:10px 14px;margin:10px 0;line-height:1.85}
 .rule-code{background:var(--wash);border-radius:4px;padding:0 5px;font-size:12px}
+
+/* v2.23 thread selection colors, subtle refresh icon (2026-12-31) */
+.thread{color:#9aa3ad}
+.thread h3{color:#9aa3ad}
+.thread .thread-meta{color:#9aa3ad}
+.thread[aria-pressed="true"]{color:var(--ink)}
+.thread[aria-pressed="true"] h3{color:var(--ink)}
+.thread[aria-pressed="true"] .thread-meta{color:var(--sub)}
+.refresh-icon-btn{display:grid;place-items:center;width:34px;height:34px;border:0;background:transparent;color:#b6bec7;border-radius:8px;cursor:pointer;padding:0}
+.refresh-icon-btn:hover{color:#8a94a0;background:var(--wash)}
+.refresh-icon-btn:disabled{opacity:.45;cursor:default;background:transparent}
+.refresh-icon-btn .ico{width:18px;height:18px}
+.rail-info{margin-top:auto;padding-top:14px}
