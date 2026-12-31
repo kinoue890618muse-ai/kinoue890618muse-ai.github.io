@@ -234,8 +234,31 @@
  async function loadDetail(id){const token=generation, serial=++detailSerial;const r=entries().find(x=>x.id===id);if(!r)return;detailCache.delete(id);renderDetail();if(!hooks.loadRequest){detailCache.set(id,{error:true});renderDetail();return}
   try{const d=await hooks.loadRequest(id,r.fileId,token);if(!live()||token!==generation||serial!==detailSerial||id!==active)return;detailCache.set(id,d&&d.id===id&&Array.isArray(d.events)?d:{error:true})}catch{if(token===generation&&serial===detailSerial)detailCache.set(id,{error:true})}if(token===generation&&serial===detailSerial&&id===active)renderDetail();
  }
+ let ruleTextCache=null, ruleLoading=false;
+ function inlineMd(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code class="rule-code">$1</code>')}
+ function fmtRule(text){
+  const lines=String(text??'').split(/\r?\n/);let out='',listOpen=false;
+  const closeList=()=>{if(listOpen){out+='</ul>';listOpen=false}};
+  for(const raw of lines){const line=raw.replace(/\s+$/,'');const t=line.trim();
+   if(t.startsWith('- ')||t.startsWith('・')){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}out+='<li>'+inlineMd(t.replace(/^-\s*/,'').replace(/^・\s*/,''))+'</li>';continue}
+   closeList();
+   if(t===''){continue}
+   if(t.startsWith('# ')){out+='<h3 class="rule-h1">'+inlineMd(t.slice(2))+'</h3>';continue}
+   if(t.startsWith('## ')){out+='<h4 class="rule-h2">'+inlineMd(t.slice(3))+'</h4>';continue}
+   if(t.startsWith('### ')){out+='<h5 class="rule-h3">'+inlineMd(t.slice(4))+'</h5>';continue}
+   const num=t.match(/^(\d+)\.\s+(.*)$/);
+   if(num){out+='<div class="rule-item"><span class="rule-num">'+num[1]+'</span><p class="rule-item-body">'+inlineMd(num[2])+'</p></div>';continue}
+   if(t.startsWith('> ')){out+='<p class="rule-note">'+inlineMd(t.slice(2))+'</p>';continue}
+   out+='<p class="rule-p">'+inlineMd(t)+'</p>';
+  }
+  closeList();
+  return out||'<p class="empty">本文未確認</p>';
+ }
  function renderRules(){
-  const rules=arr(snapshot?.rules);$('rules-content').innerHTML=rules.length?rules.map(r=>'<article class="card"><h3>'+txt(r.title)+'</h3><p class="small">'+txt(r.version,'版未確認')+'｜'+txt(r.status,'現行性未確認')+'｜'+clock(r.updatedAt)+'</p><button class="soft" data-rule="'+esc(r.id)+'">本文を開く　›</button><p class="rule-body" data-rule-body="'+esc(r.id)+'" hidden></p>'+(r.url?link(r.url,'正本'):'' )+'</article>').join(''):'<article class="card"><p class="empty">'+(Array.isArray(snapshot?.rules)&&healthy()?'ルール見出しなし':'ルールの正本は未接続・未確認')+'</p></article>';
+  const box=$('rules-content');
+  if(!snapshot||!healthy()){box.innerHTML='<article class="card"><p class="empty">ルールを確認できていません</p></article>';return}
+  box.innerHTML='<article class="card rule-doc">'+(ruleTextCache?fmtRule(ruleTextCache):'<p class="empty">読み込み中</p>')+'</article>';
+  if(!ruleTextCache&&!ruleLoading){ruleLoading=true;adapter.loadRule('team-rules').then(t=>{ruleTextCache=t;ruleLoading=false;if(view==='rules')renderRules()}).catch(()=>{ruleLoading=false})}
  }
  async function openRule(id,button){const el=[...document.querySelectorAll('[data-rule-body]')].find(e=>e.dataset.ruleBody===id);if(!el)return;if(!el.hidden){el.hidden=true;button.textContent='本文を開く　›';return}el.hidden=false;button.textContent='本文を閉じる';el.textContent='取得中';const token=generation, serial=++ruleSerial;
   try{const raw=ruleCache.has(id)?ruleCache.get(id):await hooks.loadRule?.(id,token);if(!live()||token!==generation||serial!==ruleSerial||!el.isConnected)return;const text=typeof raw==='string'?raw:raw?.body;if(typeof text!=='string'){el.textContent='本文を取得できません。';return}ruleCache.set(id,text);el.textContent=text}catch{if(token===generation&&el.isConnected)el.textContent='本文を取得できません。'}
