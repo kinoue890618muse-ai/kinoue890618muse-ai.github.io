@@ -426,3 +426,14 @@ body:has(#gate:not([hidden])) .headbar{display:none}
 
 /* v1.7 gate fixed center (2026-12-31) */
 .gate{position:fixed;inset:0;min-height:0;display:grid;place-items:center;padding:24px;overflow:auto}
+
+/* v1.8 simple text side menu (2026-12-31, Keiichi reference image) */
+@media(min-width:768px){
+  .rail{gap:0;padding-top:0}
+  .rail::before{content:"メニュー";font-weight:700;font-size:17px;line-height:24px;padding:4px 4px 14px}
+  .rail button{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 4px;font-weight:400;font-size:15px;min-height:0}
+  .rail button[aria-current=page]{background:transparent;border-color:var(--line);color:var(--primary-deep);font-weight:700}
+  .rail button:hover{background:transparent;color:var(--primary-deep)}
+  .rail .ico{display:none}
+  .rail-info{border-top:0;padding:20px 4px 0}
+}
