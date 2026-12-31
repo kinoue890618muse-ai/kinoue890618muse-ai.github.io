@@ -452,3 +452,52 @@ body{background:#ffffff}
 .grid{grid-template-columns:minmax(0,1fr)}
 .grid>*{grid-column:1/-1!important}
 @media(max-width:767px){.grid{display:grid}}
+
+/* v2.1 planner band: MONTH / WEEK / DAY tabs on light gray (2026-12-31, Keiichi rough) */
+.planner{background:#f5f5f5;border-radius:8px;padding:20px 20px 24px;margin-bottom:var(--s24)}
+.ptabs{display:flex;border-bottom:1px solid #d9d9d9;margin-bottom:16px}
+.ptab{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 4px 12px;font-size:14px;font-weight:600;letter-spacing:.14em;color:#8a8a8a;min-height:44px}
+.ptab:hover{background:transparent;color:var(--text)}
+.ptab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--primary)}
+.prange{text-align:center;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:12px;letter-spacing:.04em}
+.wx{display:inline-flex;align-items:baseline;gap:6px}
+.wx-word{font-size:14px;font-weight:600}
+.wx-temp{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.wx-sm .wx-word{font-size:11px}
+.wx-sm .wx-temp{font-size:10px}
+/* WEEK: 7 day cards in a row; horizontal scroll on narrow screens */
+.pweek{display:grid;grid-template-columns:repeat(7,minmax(108px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.pday-card{display:grid;justify-items:center;gap:6px;background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:14px 8px 16px;font-weight:400;min-width:0}
+.pday-card:hover{background:#fff;border-color:var(--primary)}
+.pday-card .pd-name{font-size:13px;color:var(--sub);letter-spacing:.06em}
+.pday-card.today .pd-name{color:var(--primary-deep);font-weight:700}
+.pday-card .pd-date{font-size:26px;line-height:32px;font-weight:600}
+.pday-card.today .pd-date{color:var(--primary-deep)}
+.pday-card .pd-count{font-size:12px;color:var(--sub)}
+.pavatars{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.pavatars .avatar{width:28px;height:28px;font-size:12px;border-color:#b9c9dd}
+/* MONTH: compact calendar grid */
+.pmonth{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:720px;margin:auto}
+.pm-wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0;font-weight:600}
+.pm-cell{background:#fff;border:1px solid #e8e8e8;border-radius:4px;min-height:64px;padding:6px;font-weight:400;display:grid;align-content:start;gap:2px;min-width:0;text-align:left}
+.pm-cell:hover{border-color:var(--primary)}
+.pm-cell.empty{background:transparent;border:0}
+.pm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+.pm-date{font-size:14px;font-weight:600;width:24px;height:24px;display:grid;place-items:center}
+.pm-cell.today .pm-date{background:var(--primary);color:#fff;border-radius:50%}
+.pm-cell.sel{border-color:var(--primary);border-width:2px}
+.pm-count{font-size:10px;color:var(--primary-deep);font-weight:700;white-space:nowrap}
+/* DAY: date header with arrows, weather, deadline list */
+.pday-head{display:flex;align-items:center;justify-content:center;gap:16px}
+.pday-title{font-size:17px;font-weight:700}
+.pnav{background:#fff;border:1px solid #d9d9d9;border-radius:50%;width:44px;height:44px;min-width:44px;padding:0;font-size:20px;line-height:1}
+.pday-wx{text-align:center;margin-top:8px;color:var(--sub)}
+.pday-list{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:4px 16px;margin-top:12px}
+.pday-list .deadline:first-child{border-top:0}
+@media(max-width:767px){
+  .planner{padding:12px 12px 16px;margin-bottom:16px}
+  .pm-cell{min-height:52px;padding:4px}
+  .pm-date{font-size:12px;width:20px;height:20px}
+  .pday-card{padding:10px 6px 12px}
+  .pday-card .pd-date{font-size:22px;line-height:28px}
+}

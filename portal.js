@@ -28,6 +28,7 @@
  const section=(name,ico)=>'<div class="section">'+icon(ico)+'<h2>'+name+'</h2></div>';
  const cardtitle=(name,ico,extra='')=>'<div class="cardtitle">'+icon(ico)+'<h2>'+name+'</h2>'+extra+'</div>';
  let mode='production', session='signed-out', generation=0, hooks={}, snapshot=null, active=null, view='home', filter='all', detailCache=new Map(), ruleCache=new Map(), detailSerial=0, ruleSerial=0, pendingHash=null, lastFocus=null;
+ let plannerMode='week', plannerDay=null, weatherByDay=null, weatherTried=false;
  const now=()=>mode==='demo'&&validDate(snapshot?.now)?Date.parse(snapshot.now):Date.now();
  const entries=()=>snapshot?.requests??[];
  const live=()=>session==='authorized'||mode==='demo';
@@ -38,7 +39,7 @@
  const waiting=r=>isActive(r)&&wait.has(r.status);
  const freshness=()=>validDate(snapshot?.generatedAt)?'索引 '+clock(snapshot.generatedAt):'索引の生成時刻：未確認';
  function clearDOM(){
-  snapshot=null; active=null; detailCache.clear();ruleCache.clear();detailSerial++;ruleSerial++;
+  snapshot=null; active=null; plannerMode='week'; plannerDay=null; detailCache.clear();ruleCache.clear();detailSerial++;ruleSerial++;
   ['home-content','threads','detail-content','rules-content','list-count','board-description','global-alert','rail-freshness'].forEach(id=>$(id).textContent='');
   $('owner').replaceChildren(new Option('全員',''));$('search').value='';filter='all';$('app').hidden=true;$('mobile-nav').hidden=true;
   view='home';document.querySelectorAll('[data-view]').forEach(e=>e.dataset.view==='home'?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!=='home');
@@ -49,7 +50,6 @@
   $('login').hidden=live()||!hooks.onLogin;$('logout').hidden=mode==='demo'||session!=='authorized';
   $('gate-login').disabled=!hooks.onLogin;
   $('gate-login').textContent=hooks.onLogin?'ログイン':'接続準備中';
-  $('session-label').textContent=mode==='demo'?'ダミー試験':session==='authorized'?'閲覧専用':'未ログイン';
   $('refresh').disabled=!hooks.refresh;
   $('last-login').textContent=localStorage.getItem('prism-last-login')?'LAST LOGIN：'+localStorage.getItem('prism-last-login'):'';$('gate-msg').textContent=session==='denied'?'このアカウントからは利用できません。許可されたアカウントでログインしてください。':session==='error'?'認証の状態を確認できません。再試行してください。':'';
  }
@@ -115,6 +115,54 @@
  function deadlineRow(r){return '<div class="deadline"><time datetime="'+esc(r.deadline)+'">'+esc(hour(r.deadline))+'</time><div><button data-open="'+esc(r.id)+'">'+txt(r.title)+'<span class="small">'+who(r.owner)+'・'+statusPlain(r.status)+'</span></button></div><span class="side">'+icon('arrow')+'</span></div>'}
  function statusPlain(s){return txt(s)}
  function statusCounts(list){return ['受付','作業中','納品','検品','反映','恵一さん待ち','保留'].map(s=>'<span class="stat">'+s+' <b>'+list.filter(r=>r.status===s).length+'</b></span>').join('')}
+ /* ===== Planner band (v2.1, 2026-12-31): MONTH / WEEK / DAY tabs at the top of home.
+    Deadlines come from snapshot.requests (active only). Weather: Open-Meteo, Kyoto. */
+ const WD=['日','月','火','水','木','金','土'];
+ const parseDayStr=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+ const fmtDayStr=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+ const addDays=(s,n)=>fmtDayStr(parseDayStr(s)+n*86400000);
+ const wdOf=s=>WD[new Date(parseDayStr(s)).getUTCDay()];
+ const mdLabel=s=>{const p=s.split('-');return Number(p[1])+'月'+Number(p[2])+'日'};
+ const ymLabel=s=>{const p=s.split('-');return Number(p[0])+'年'+Number(p[1])+'月'};
+ function dueMap(){const m=new Map();for(const r of entries()){if(!isActive(r)||!validDate(r.deadline))continue;const d=day(r.deadline);if(!m.has(d))m.set(d,[]);m.get(d).push(r)}for(const list of m.values())list.sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline)||a.id.localeCompare(b.id));return m}
+ const wxWord=c=>c===0||c===1?'晴':c===2||c===3?'曇':c===45||c===48?'霧':(c>=71&&c<=77)||c===85||c===86?'雪':c>=95?'雷雨':'雨';
+ function loadWeather(){
+  if(weatherTried)return;weatherTried=true;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.0116&longitude=135.7681&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=16')
+   .then(r=>{if(!r.ok)throw new Error('wx');return r.json()})
+   .then(j=>{const t=arr(j?.daily?.time),m={};t.forEach((d,i)=>{m[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i]}});weatherByDay=m;if(live()&&snapshot&&view==='home')renderHome()})
+   .catch(()=>{});
+ }
+ function wxHTML(s,cls){const w=weatherByDay?.[s];if(!w||!Number.isFinite(w.code))return '';const temp=Number.isFinite(w.hi)&&Number.isFinite(w.lo)?'<span class="wx-temp">'+Math.round(w.hi)+'°/'+Math.round(w.lo)+'°</span>':'';return '<span class="wx '+(cls??'')+'"><span class="wx-word">'+wxWord(w.code)+'</span>'+temp+'</span>'}
+ function ownerFaces(list){const seen=new Map();for(const r of list){const disp=names[r.owner]??r.owner??'';if(disp&&!seen.has(disp))seen.set(disp,disp.slice(0,1))}return [...seen].map(([n,ch])=>avatar(n,ch)).join('')}
+ function plannerWeek(due,todayStr){
+  let cards='';
+  for(let i=0;i<7;i++){const s=addDays(todayStr,i),list=due.get(s)??[],isToday=s===todayStr;
+   cards+='<button class="pday-card'+(isToday?' today':'')+'" data-pday="'+s+'"><span class="pd-name">'+(isToday?'Today':wdOf(s))+'</span><span class="pd-date">'+Number(s.split('-')[2])+'</span>'+wxHTML(s)+'<span class="pd-count">'+(list.length?'期限 '+list.length+'件':'なし')+'</span>'+(list.length?'<span class="pavatars">'+ownerFaces(list)+'</span>':'')+'</button>';
+  }
+  return '<p class="prange">'+mdLabel(todayStr)+' 〜 '+mdLabel(addDays(todayStr,6))+'</p><div class="pweek">'+cards+'</div>';
+ }
+ function plannerMonth(due,todayStr,selStr){
+  const first=todayStr.slice(0,8)+'01',startWd=new Date(parseDayStr(first)).getUTCDay(),dim=fmtDayStr(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),0)).split('-')[2];
+  let cells=WD.map(w=>'<span class="pm-wd">'+w+'</span>').join('');
+  for(let i=0;i<startWd;i++)cells+='<span class="pm-cell empty"></span>';
+  for(let d=1;d<=Number(dim);d++){const s=first.slice(0,8)+String(d).padStart(2,'0'),list=due.get(s)??[];
+   cells+='<button class="pm-cell'+(s===todayStr?' today':'')+(s===selStr?' sel':'')+'" data-pday="'+s+'"><span class="pm-top"><span class="pm-date">'+d+'</span>'+(list.length?'<span class="pm-count">'+list.length+'件</span>':'')+'</span>'+wxHTML(s,'wx-sm')+'</button>';
+  }
+  return '<p class="prange">'+ymLabel(todayStr)+'</p><div class="pmonth">'+cells+'</div>';
+ }
+ function plannerDayView(due,selStr){
+  const list=due.get(selStr)??[];
+  return '<div class="pday-head"><button class="pnav" data-pnav="-1" aria-label="前の日">‹</button><p class="pday-title">'+mdLabel(selStr)+'（'+wdOf(selStr)+'）</p><button class="pnav" data-pnav="1" aria-label="次の日">›</button></div>'
+   +(wxHTML(selStr)?'<p class="pday-wx">京都 '+wxHTML(selStr)+'</p>':'')
+   +'<div class="pday-list">'+(list.length?list.map(deadlineRow).join(''):'<p class="empty">この日の期限はありません</p>')+'</div>';
+ }
+ function plannerHTML(){
+  const todayStr=day(now()),selStr=plannerDay??todayStr,due=dueMap();
+  const tab=(m,label)=>'<button class="ptab" data-ptab="'+m+'" aria-pressed="'+String(plannerMode===m)+'">'+label+'</button>';
+  const body=plannerMode==='month'?plannerMonth(due,todayStr,selStr):plannerMode==='day'?plannerDayView(due,selStr):plannerWeek(due,todayStr);
+  return '<div class="planner"><div class="ptabs" role="group" aria-label="カレンダー表示の切り替え">'+tab('month','MONTH')+tab('week','WEEK')+tab('day','DAY')+'</div><div class="pbody">'+body+'</div></div>';
+ }
  function renderHome(){
   const list=entries(), activeRows=list.filter(isActive), ds=activeRows.filter(r=>r.status==='恵一さん待ち'), dueRows=activeRows.filter(todays).sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline)||a.id.localeCompare(b.id)), over=activeRows.filter(overdue), waits=activeRows.filter(waiting), working=activeRows.filter(r=>r.status==='作業中'), recent=list.filter(r=>r.status==='完了'&&validDate(r.updatedAt)&&Date.parse(r.updatedAt)<=now()&&Date.parse(r.updatedAt)>=now()-7*86400000);
   const canCount=!!snapshot&&['ready','partial'].includes(snapshot.state);
@@ -124,7 +172,8 @@
   const progressRows=working.map(r=>{const p=r.progress;return row(r)+(p&&integer(p.done)&&integer(p.total)&&p.total>0&&p.done<=p.total?'<div class="row"><p><b>'+p.done+' / '+p.total+'</b> '+txt(p.unit,'件')+'</p><progress class="progress" max="'+p.total+'" value="'+p.done+'" aria-label="'+esc(r.title)+'の進捗"></progress><p class="small">残 '+(p.total-p.done)+' '+txt(p.unit,'件')+'｜観測 '+clock(p.observedAt)+'</p></div>':'')}).join('');
   const jstDay=day(now());const noon=Date.parse(jstDay+'T12:00:00+09:00');const weekday=new Date(noon+9*3600000).getUTCDay();const weekStart=day(noon-((weekday+6)%7)*86400000),weekEnd=day(noon+(6-(weekday+6)%7)*86400000);const inWeek=x=>validDate(x)&&day(x)>=weekStart&&day(x)<=weekEnd;const weeklyDue=activeRows.filter(r=>inWeek(r.deadline)).sort((a,b)=>Date.parse(a.deadline)-Date.parse(b.deadline));const schedules=arr(snapshot?.schedule).filter(s=>inWeek(s.at)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).map(s=>'<div class="week-row"><b>'+txt(s.title)+'</b><span class="small">'+clock(s.at)+'｜'+txt(s.kind==='actual'?'実績':s.kind==='planned'?'予定':'未確認')+'｜'+who(s.owner)+(s.auto===true?'｜自動実行':s.auto===false?'｜手動':'')+'</span>'+(s.url?link(s.url,'出典'):'')+'</div>').join('');
   const decisions=arr(snapshot?.decisions).map(d=>'<div class="row"><strong>'+txt(d.title)+'</strong><p>'+txt(d.summary)+'</p><p class="small">'+clock(d.at)+'</p>'+(d.requestId?'<button class="soft" data-open="'+esc(d.requestId)+'">関連依頼を見る ›</button>':'')+'</div>').join('');
-  $('home-content').innerHTML='<div class="hero"><img class="campus" src="assets/campus.webp.svg" alt="" aria-hidden="true"><div class="hero-copy">'+'<p class="eyebrow">TODAY / PRISM TEAM</p><h1 id="home-heading">'+esc(jp(now()))+'</h1><p>判断 '+count(ds.length)+'・今日期限 '+count(dueRows.length)+'</p></div><div class="people" aria-label="チームの3人">'+member('ことね','こ')+member('美鈴','美')+member('広','広')+'</div></div>'+
+  loadWeather();
+  $('home-content').innerHTML=plannerHTML()+'<div class="hero"><img class="campus" src="assets/campus.webp.svg" alt="" aria-hidden="true"><div class="hero-copy">'+'<p class="eyebrow">TODAY / PRISM TEAM</p><h1 id="home-heading">'+esc(jp(now()))+'</h1><p>判断 '+count(ds.length)+'・今日期限 '+count(dueRows.length)+'</p></div><div class="people" aria-label="チームの3人">'+member('ことね','こ')+member('美鈴','美')+member('広','広')+'</div></div>'+
   '<div class="grid priority"><article id="decision-card" class="card decision"><div class="decision-top"><div class="cardtitle" style="margin:0">'+icon('decision')+'<h2>判断待ち</h2></div><span class="count">'+(canCount?ds.length:'—')+'<span class="small">件'+(!healthy()&&canCount?'（判明分）':'')+'</span></span></div>'+(ds.length?ds.map(decisionBlock).join(''):sectionEmpty('今日決めることはありません'))+'</article><article id="deadline-card" class="card calendar">'+cardtitle('今日の期限','clock','<span class="deadline-count">'+count(dueRows.length)+'</span>')+'<div class="deadline-list">'+(dueRows.length?dueRows.slice(0,2).map(deadlineRow).join(''):sectionEmpty('今日の期限はありません'))+'</div>'+(dueRows.length>2?'<button class="soft due-more" data-filter-open="today">残り '+(dueRows.length-2)+'件を見る　›</button>':'')+(over.length?'<button class="soft due-more overdue" data-filter-open="overdue">期限超過 '+over.length+'件　›</button>':'')+'</article></div>'+
   section('今日の顔合わせ・容量','people')+'<div class="grid"><article class="card span6">'+cardtitle('顔合わせ','people')+faces+'</article><article class="card span6">'+cardtitle('今日の作業量','capacity')+capacities+'</article></div>'+
   section('いまの仕事','activity')+'<div class="grid"><article class="card span6">'+cardtitle('進行中','activity')+'<p><b>'+count(activeRows.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(activeRows)+'</div>':'')+(progressRows||sectionEmpty('作業中の依頼なし'))+'<button class="soft" data-filter-open="active">進行中をすべて見る　›</button></article><article class="card span6">'+cardtitle('待ち','wait')+'<p><b>'+count(waits.length)+'</b> （うち判断 '+count(ds.length)+'）</p>'+(waits.length?waits.map(row).join(''):sectionEmpty('待ちなし'))+'</article></div>'+
@@ -173,6 +222,9 @@
  if(b.id==='refresh'){callHook('refresh');return}
  if(!live())return;
  if(b.dataset.view){history.replaceState(null,'',location.pathname+location.search);selectView(b.dataset.view);return}
+ if(b.dataset.ptab){plannerMode=b.dataset.ptab;renderHome();return}
+ if(b.dataset.pnav){plannerDay=addDays(plannerDay??day(now()),Number(b.dataset.pnav));renderHome();return}
+ if(b.dataset.pday){plannerDay=b.dataset.pday;plannerMode='day';renderHome();window.scrollTo(0,0);return}
  if(b.dataset.open||b.dataset.thread){openRequest(b.dataset.open??b.dataset.thread);return}
  if(b.dataset.filterOpen){$('owner').value='';$('search').value='';selectView('board');applyFilter(b.dataset.filterOpen);return}
  if(b.dataset.filter){applyFilter(b.dataset.filter);return}
