@@ -690,3 +690,6 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .tag-pill{background:#eef4fc;border-color:#d9e6f7;color:#364b71}
 .tag-pill.warn{background:#fff1e2;border-color:#f0d3ac;color:#8c3e09}
 .rail-info{border-top:0}
+
+/* v2.27 status pills white background (2026-12-31) */
+.tag-pill{background:#fff}
