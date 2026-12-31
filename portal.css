@@ -740,3 +740,6 @@ button.stat-pill{min-height:44px;min-width:44px}
 
 /* v2.29 status label base to white (user 2027-01-01) */
 .label{background:#fff;border:1px solid var(--line);color:var(--text)}
+
+/* v2.30 first member row without top border (user 2027-01-01) */
+.member-line:first-child{border-top:0}
