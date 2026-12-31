@@ -135,7 +135,7 @@
    .then(j=>{const t=arr(j?.daily?.time),m={};t.forEach((d,i)=>{m[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i]}});weatherByDay=m;if(live()&&snapshot&&view==='home')renderHome()})
    .catch(()=>{});
  }
- function wxHTML(s,cls){const w=weatherByDay?.[s];if(!w||!Number.isFinite(w.code))return '';const temp=Number.isFinite(w.hi)&&Number.isFinite(w.lo)?'<span class="wx-temp">'+Math.round(w.hi)+'°/'+Math.round(w.lo)+'°</span>':'';return '<span class="wx '+(cls??'')+'"><span class="wx-word">'+wxWord(w.code)+'</span>'+temp+'</span>'}
+ function wxHTML(s,cls){const w=weatherByDay?.[s];if(!w||!Number.isFinite(w.code))return '';const temp=Number.isFinite(w.hi)&&Number.isFinite(w.lo)?'<span class="wx-temp">'+Math.round(w.hi)+'°/'+Math.round(w.lo)+'°</span>':'';return '<span class="wx '+(cls??'')+'"><span class="wx-word">'+wxIcon(w.code)+'</span>'+temp+'</span>'}
  function ownerFaces(list){const seen=new Map();for(const r of list){const disp=names[r.owner]??r.owner??'';if(disp&&!seen.has(disp))seen.set(disp,disp.slice(0,1))}return [...seen].map(([n,ch])=>avatar(n,ch)).join('')}
  function plannerWeek(due,todayStr){
   let cards='';
