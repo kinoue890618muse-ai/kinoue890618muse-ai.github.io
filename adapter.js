@@ -48,10 +48,10 @@
     const snap = { ...index };
     snap.state = 'ready';
     snap.avatars = Object.assign({}, snap.avatars, {
-      'ことね': 'assets/face-kotone.webp.svg',
-      '美鈴': 'assets/face-misuzu.webp.svg',
-      '広': 'assets/face-hiro.webp.svg',
-      '千奈': 'assets/face-chinna.webp.svg'
+      'ことね': 'assets/face2-kotone.webp.svg',
+      '美鈴': 'assets/face2-misuzu.webp.svg',
+      '広': 'assets/face2-hiro.webp.svg',
+      '千奈': 'assets/face2-chinna.webp.svg'
     });
     if (!Array.isArray(snap.rules)) {
       snap.rules = [{
