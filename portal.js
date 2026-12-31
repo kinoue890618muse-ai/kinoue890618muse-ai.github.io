@@ -179,7 +179,7 @@
   const decisions=arr(snapshot?.decisions).map(d=>'<div class="row"><strong>'+txt(d.title)+'</strong><p>'+txt(d.summary)+'</p><p class="small">'+clock(d.at)+'</p>'+(d.requestId?'<button class="soft" data-open="'+esc(d.requestId)+'">関連依頼を見る ›</button>':'')+'</div>').join('');
   loadWeather();
   $('home-content').innerHTML=plannerHTML()+
-  catHead('PENDING','恵一さんの判断を待っている')+'<article id="decision-card" class="card decision"><div class="decision-top"><span class="count">'+(canCount?ds.length:'—')+'<span class="small">件'+(!healthy()&&canCount?'（判明分）':'')+'</span></span></div>'+(ds.length?ds.map(decisionBlock).join(''):sectionEmpty('今日決めることはありません'))+'</article>'+
+  catHead('PENDING','恵一さんを待ってる')+'<article id="decision-card" class="card decision"><div class="decision-top"><span class="count">'+(canCount?ds.length:'—')+'<span class="small">件'+(!healthy()&&canCount?'（判明分）':'')+'</span></span></div>'+(ds.length?ds.map(decisionBlock).join(''):sectionEmpty('今日決めることはありません'))+'</article>'+
   catHead("TODAY'S TASK",'今日のお仕事')+'<article id="deadline-card" class="card calendar"><div class="deadline-list">'+(dueRows.length?dueRows.slice(0,2).map(deadlineRow).join(''):sectionEmpty('今日の期限はありません'))+'</div>'+(dueRows.length>2?'<button class="soft due-more" data-filter-open="today">残り '+(dueRows.length-2)+'件を見る　›</button>':'')+(over.length?'<button class="soft due-more overdue" data-filter-open="overdue">期限超過 '+over.length+'件　›</button>':'')+'</article>'+
   catHead("MEMBER'S TASK",'メンバーが今日やること')+'<article class="card">'+faces+'</article>'+
   catHead("MEMBER'S WORKLOAD",'メンバーの作業量')+'<article class="card">'+capacities+'</article>'+

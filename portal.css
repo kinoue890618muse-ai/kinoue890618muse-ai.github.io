@@ -541,3 +541,7 @@ body{background:#ffffff}
 .avatar{border-color:var(--line)}
 .pavatars .avatar{border-color:var(--line)}
 .decision-top{justify-content:flex-end}
+
+/* v2.8 category head spacing like reference (2026-12-31) */
+.cat-en{letter-spacing:.22em;text-indent:.22em}
+.cat-jp{margin-top:10px;letter-spacing:.34em;text-indent:.34em;font-size:11px}
