@@ -160,7 +160,7 @@
   const list=due.get(selStr)??[];
   return '<div class="pday-head"><button class="pnav" data-pnav="-1" aria-label="前の日">‹</button><p class="pday-title">'+mdLabel(selStr)+'（'+wdOf(selStr)+'）</p><button class="pnav" data-pnav="1" aria-label="次の日">›</button></div>'
    +(wxHTML(selStr)?'<p class="pday-wx">京都 '+wxHTML(selStr)+'</p>':'')
-   +'<div class="pday-list">'+(list.length?list.map(deadlineRow).join(''):'<p class="empty">この日の期限はありません</p>')+'</div>';
+   +'<div class="pday-list">'+(list.length?list.map(r=>'<div class="prog-item"><button class="row-button" data-open="'+esc(r.id)+'"><span class="prog-top">'+avatar(r.owner)+'<span class="title">'+txt(r.title)+'</span></span><span class="prog-meta"><span class="tag-pill">'+status(r.status)+'</span>'+nextHTML(r)+'<span class="prog-due">'+DUE_ICON+'<span>'+hour(r.deadline)+'</span></span></span></button></div>').join(''):'<p class="empty">この日の期限はありません</p>')+'</div>';
  }
  function plannerHTML(){
   const todayStr=day(now()),selStr=plannerDay??todayStr,due=dueMap();

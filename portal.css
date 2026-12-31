@@ -580,3 +580,6 @@ body{background:#ffffff}
 /* v2.12 status pills as selectors (2026-12-31) */
 button.stat-pill{cursor:pointer;min-height:32px;background:#fff}
 button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--primary-deep);background:var(--wash)}
+
+/* v2.13 smaller deadline time (2026-12-31) */
+.deadline time{font-size:16px;line-height:22px}
