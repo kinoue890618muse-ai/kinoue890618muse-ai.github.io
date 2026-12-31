@@ -186,3 +186,218 @@ a:focus-visible{
   .grid:not(.priority){gap:28px}
   .section:not(.first){margin-top:28px}
 }
+
+/* v1.2 | Kotone design migration (2026-12-31): readable request detail,
+   campus/logo placement, and decision materials. Hiro review pending. */
+.brand-logo{
+  display:block;
+  width:132px;
+  height:44px;
+  object-fit:cover;
+  object-position:center;
+  border-radius:6px;
+}
+.gate-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:36px;
+}
+.gate-card>*{position:relative;z-index:1}
+.gate-campus{
+  position:absolute;
+  z-index:0;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 42%;
+  opacity:.15;
+  pointer-events:none;
+}
+.gate-logo{
+  width:min(260px,78vw);
+  height:76px;
+  object-fit:cover;
+  object-position:center;
+  justify-self:center;
+  border-radius:8px;
+  mix-blend-mode:multiply;
+}
+.hero{
+  min-height:168px;
+  background:linear-gradient(100deg,rgba(255,255,255,.96) 0%,rgba(240,245,251,.88) 58%,rgba(232,241,255,.72) 100%);
+}
+.hero .campus{
+  opacity:.24;
+  object-position:center 44%;
+}
+.hero-copy{
+  max-width:680px;
+  padding:4px 0;
+}
+.hero-copy h1{letter-spacing:.01em}
+.hero .people{
+  padding:12px;
+  border:1px solid rgba(184,203,229,.75);
+  border-radius:10px;
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(3px);
+}
+
+/* Request detail: one clear card per post, with a quiet metadata header. */
+.detail{
+  padding:28px;
+  background:#fbfdff;
+}
+#detail-content>.small:first-child{
+  margin-bottom:8px;
+  letter-spacing:.02em;
+}
+.detail h2{
+  font-size:24px;
+  line-height:32px;
+  letter-spacing:.01em;
+}
+.detail-meta{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:20px;
+  padding:0 0 20px;
+}
+.detail-meta>div{
+  min-height:76px;
+  padding:12px 14px;
+  border:1px solid #e1eaf5;
+  border-radius:8px;
+  background:#fff;
+}
+.detail-meta .small{
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+.detail-meta p{
+  font-size:15px;
+  line-height:22px;
+  overflow-wrap:anywhere;
+}
+#detail-content>p.small{
+  margin:24px 0 4px!important;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.03em;
+}
+.event{
+  margin-top:16px;
+  padding:20px 22px 22px;
+  border:1px solid #dbe6f3;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(42,65,100,.04);
+}
+.event .tag{
+  gap:10px;
+  padding-bottom:12px;
+  border-bottom:1px solid #e7eef7;
+}
+.event .tag strong{
+  font-size:16px;
+  line-height:24px;
+}
+.event>p.small{
+  margin-top:10px;
+  font-size:12px;
+  line-height:18px;
+  overflow-wrap:anywhere;
+}
+.event .long{
+  margin-top:14px;
+  font-size:16px;
+  line-height:27px;
+  letter-spacing:.012em;
+  color:#1c2430;
+}
+.event .link-row{margin-top:16px}
+
+/* Decision card: choices first, then the material needed to decide. */
+.decision-piece{padding:4px 2px 2px}
+.decision-piece h3{
+  font-size:20px;
+  line-height:28px;
+  margin-bottom:8px;
+}
+.decision .choices{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+.decision .choice{
+  padding:16px;
+  border:1px solid #c9daf2;
+  background:linear-gradient(180deg,#fff,#f7faff);
+  font-size:15px;
+  line-height:23px;
+}
+.decision .choice strong{
+  margin-bottom:6px;
+  font-size:16px;
+  line-height:24px;
+}
+.decision .choice span{
+  display:block;
+  color:var(--sub);
+}
+.decision .info{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 16px;
+}
+.decision .info p{
+  padding:12px 14px;
+  border:1px solid #dbe6f3;
+  border-radius:8px;
+  background:rgba(255,255,255,.82);
+  font-size:15px;
+  line-height:23px;
+}
+.decision .info b{
+  display:block;
+  margin-bottom:4px;
+  font-size:12px;
+  line-height:16px;
+  letter-spacing:.05em;
+}
+.decision .info span{display:block}
+.decision .answer{
+  display:inline-flex;
+  padding:8px 12px;
+  border-radius:999px;
+  background:var(--wash);
+}
+
+@media(max-width:1023px){
+  .detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+  .brand-logo{width:104px;height:38px}
+  .gate{padding:16px}
+  .gate-card{padding:28px 22px}
+  .gate-logo{height:64px}
+  .hero{min-height:132px}
+  .hero .campus{opacity:.17}
+  .hero .people{padding:8px}
+  .detail{padding:20px 16px}
+  .detail h2{font-size:21px;line-height:29px}
+  .detail-meta{gap:8px;margin-top:16px;padding-bottom:16px}
+  .detail-meta>div{min-height:68px;padding:10px 12px}
+  .event{margin-top:12px;padding:16px}
+  .event .long{font-size:16px;line-height:26px}
+  .decision .choices,.decision .info{grid-template-columns:1fr}
+  .decision .choice,.decision .info p{padding:12px 14px}
+}
+@media(max-width:420px){
+  .detail-meta{grid-template-columns:1fr}
+  .hero .people{display:none}
+}
