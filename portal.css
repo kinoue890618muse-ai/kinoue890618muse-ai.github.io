@@ -685,3 +685,8 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .list-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sort-btn{border:0;background:transparent;color:#8a94a0;font-size:11px;font-weight:500;padding:4px 6px;min-height:28px;min-width:0}
 .sort-btn:hover{color:var(--primary-deep);background:var(--wash)}
+
+/* v2.26 filled pills, no line at refresh (2026-12-31) */
+.tag-pill{background:#eef4fc;border-color:#d9e6f7;color:#364b71}
+.tag-pill.warn{background:#fff1e2;border-color:#f0d3ac;color:#8c3e09}
+.rail-info{border-top:0}
