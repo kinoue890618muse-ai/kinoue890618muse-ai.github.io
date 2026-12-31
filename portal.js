@@ -188,7 +188,7 @@
   catHead("MEMBER'S WORKLOAD",'メンバーの作業量')+'<article class="card">'+capacities+'</article>'+
   catHead('NOW DOING','進行中のお仕事')+'<article class="card"><p><b>'+count(activeRows.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(activeRows)+'</div>':'')+(progressRows||sectionEmpty('作業中の依頼なし'))+'<button class="soft" style="margin-top:16px" data-filter-open="active">進行中をすべて見る　›</button></article>'+
   catHead('WAITING','待っていること')+'<article class="card"><p><b>'+count(waits.length)+'</b> （うち判断 '+count(ds.length)+'）</p>'+(waits.length?waits.map(r=>progItem(r,{dueLine:true,wait:true})).join(''):sectionEmpty('待ちなし'))+'</article>'+
-  catHead('WEEKLY TASK','今週のお仕事')+'<article class="card"><p class="small">JST '+weekStart+'〜'+weekEnd+'｜予定と実績は別。</p><h3 style="margin-top:16px">依頼</h3><div class="week-list">'+(weeklyDue.length?weeklyDue.map(r=>progItem(r,{dueLine:true})).join(''):sectionEmpty('今週の期限なし'))+'</div><h3 style="margin-top:16px">独立した予定</h3><div class="week-list">'+(schedules||'<p class="empty">'+(Array.isArray(snapshot?.schedule)?'独立した予定なし':'独立した予定は未確認')+'</p>')+'</div></article>';
+  catHead('WEEKLY TASK','今週のお仕事')+'<article class="card"><p class="small">JST '+weekStart+'〜'+weekEnd+'｜予定と実績は別。</p><h3 style="margin-top:16px">依頼</h3><div class="week-list">'+(weeklyDue.length?weeklyDue.map(r=>progItem(r,{dueLine:true})).join(''):sectionEmpty('今週の期限なし'))+'</div></article>';
   $('footer').textContent='PRISM Portal｜'+(mode==='demo'?'ダミー試験・本物の依頼ではない':'閲覧専用')+'｜'+freshness();
  }
  function match(r,s){return s==='all'||s==='active'&&isActive(r)||s==='decision'&&r.status==='恵一さん待ち'||s==='wait'&&waiting(r)||s==='done'&&r.status==='完了'||s==='withdrawn'&&r.status==='取り下げ'||s==='overdue'&&overdue(r)||s==='today'&&todays(r)}
