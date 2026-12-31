@@ -737,3 +737,6 @@ button.stat-pill{min-height:44px;min-width:44px}
 
 /* v2.28 month count below date on small screens (Misuzu finding 2027-01-01) */
 @media(max-width:767px){.pm-top{flex-direction:column;align-items:flex-start;gap:1px}.pm-count{font-size:12px}}
+
+/* v2.29 status label base to white (user 2027-01-01) */
+.label{background:#fff;border:1px solid var(--line);color:var(--text)}
