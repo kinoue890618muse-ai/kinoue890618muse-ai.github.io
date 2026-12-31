@@ -258,7 +258,7 @@
   const box=$('rules-content');
   if(!snapshot||!healthy()){box.innerHTML='<article class="card"><p class="empty">ルールを確認できていません</p></article>';return}
   box.innerHTML='<article class="card rule-doc">'+(ruleTextCache?fmtRule(ruleTextCache):'<p class="empty">読み込み中</p>')+'</article>';
-  if(!ruleTextCache&&!ruleLoading){ruleLoading=true;adapter.loadRule('team-rules').then(t=>{ruleTextCache=t;ruleLoading=false;if(view==='rules')renderRules()}).catch(()=>{ruleLoading=false})}
+  if(!ruleTextCache&&!ruleLoading){ruleLoading=true;Promise.resolve(hooks.loadRule?.('team-rules',generation)).then(raw=>{const t=typeof raw==='string'?raw:raw?.body;ruleTextCache=typeof t==='string'?t:null;ruleLoading=false;if(view==='rules')renderRules()}).catch(()=>{ruleLoading=false})}
  }
  async function openRule(id,button){const el=[...document.querySelectorAll('[data-rule-body]')].find(e=>e.dataset.ruleBody===id);if(!el)return;if(!el.hidden){el.hidden=true;button.textContent='本文を開く　›';return}el.hidden=false;button.textContent='本文を閉じる';el.textContent='取得中';const token=generation, serial=++ruleSerial;
   try{const raw=ruleCache.has(id)?ruleCache.get(id):await hooks.loadRule?.(id,token);if(!live()||token!==generation||serial!==ruleSerial||!el.isConnected)return;const text=typeof raw==='string'?raw:raw?.body;if(typeof text!=='string'){el.textContent='本文を取得できません。';return}ruleCache.set(id,text);el.textContent=text}catch{if(token===generation&&el.isConnected)el.textContent='本文を取得できません。'}

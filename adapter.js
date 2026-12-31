@@ -77,11 +77,20 @@
     try { const j = JSON.parse(sessionStorage.getItem('prism-token') || 'null'); if (j && j.t && j.exp > Date.now() + 30000) return j.t; } catch (e) {}
     return null;
   }
+  let enterRetryUsed = false;
   async function enterWithToken() {
     const token = ui.setSession('authorized');
     ui.setStatus('loading', null, token);
-    try { ui.setSnapshot(await loadAndMapIndex(), token); }
-    catch (e) { ui.setStatus('error', '索引を取得できません', token); }
+    try { ui.setSnapshot(await loadAndMapIndex(), token); enterRetryUsed = false; }
+    catch (e) {
+      if (!enterRetryUsed) {
+        enterRetryUsed = true;
+        try { sessionStorage.removeItem('prism-token'); } catch (err) {}
+        accessToken = null;
+        try { await loadGis(); ensureClient().requestAccessToken({ prompt: '' }); return; } catch (err) {}
+      }
+      ui.setSession('signed-out');
+    }
   }
   function ensureClient() {
     if (!tokenClient) {
