@@ -28,6 +28,7 @@
  const status=s=>tag(s,s==='完了'?'success':s==='取り下げ'?'quiet':s==='保留'?'warn':wait.has(s)?'pending':'');
  const section=(name,ico)=>'<div class="section">'+icon(ico)+'<h2>'+name+'</h2></div>';
  const cardtitle=(name,ico,extra='')=>'<div class="cardtitle">'+icon(ico)+'<h2>'+name+'</h2>'+extra+'</div>';
+ let sortAsc=false;
  let mode='production', session='signed-out', generation=0, hooks={}, snapshot=null, active=null, view='home', filter='all', detailCache=new Map(), ruleCache=new Map(), detailSerial=0, ruleSerial=0, pendingHash=null, lastFocus=null;
  let plannerMode='week', plannerDay=null, weatherByDay=null, weatherTried=false, plannerWeekOffset=0, plannerMonthOffset=0;const homeFilter={doing:'作業中',wait:null,week:null};
  const now=()=>mode==='demo'&&validDate(snapshot?.now)?Date.parse(snapshot.now):Date.now();
@@ -195,11 +196,13 @@
  const statusPill=s=>'<span class="tag-pill">'+(s==='恵一さん待ち'?'判断待ち':txt(s,'未確認'))+'</span>';
  const dueShort=x=>x===null||x===''?'期限なし':clock(x).replace(' JST','');
  const projBadge=p=>'<span class="proj-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>';
+ $('sort-toggle')?.addEventListener('click',()=>{sortAsc=!sortAsc;$('sort-toggle').textContent=sortAsc?'古い順 ↑':'新しい順 ↓';renderList()});
  function renderList(){
   const q=$('search').value.trim().toLowerCase(), owner=$('owner').value;
   const list=entries().filter(r=>match(r,filter)&&(!owner||r.owner===owner)&&[r.id,r.title,r.owner,names[r.owner],r.project,r.summary].map(x=>x??'').join(' ').toLowerCase().includes(q));
   $('list-count').textContent=(healthy()?'':'判明分 ')+list.length+'件'+(filter==='today'?'｜今日期限':filter==='overdue'?'｜期限超過':'');
   if(!snapshot||snapshot.state==='error'||snapshot.state==='loading')$('list-count').textContent='取得できていません（件数未確認）';
+  list.sort((a,b)=>{const ta=Date.parse(a.updatedAt)||0,tb=Date.parse(b.updatedAt)||0;return sortAsc?ta-tb:tb-ta});
   $('threads').innerHTML=list.length?list.map(r=>'<button class="thread" data-thread="'+esc(r.id)+'" aria-pressed="'+String(r.id===active)+'"><div class="row-top"><span class="small id-label">ID：'+esc(r.id)+'</span>'+statusPill(r.status)+'</div><h3>'+txt(r.title)+'</h3><p>'+txt(r.summary)+'</p><span class="thread-meta">'+(r.firstAuthor?avatar(r.firstAuthor):'')+'<span>'+who(r.firstAuthor??r.owner)+'</span>'+projBadge(r.project)+'<span>'+txt(r.project)+'</span><span class="prog-due">'+DUE_ICON+'<span>'+dueShort(r.deadline)+'</span></span></span>'+(overdue(r)?'<span class="tag-pill warn">期限超過</span>':'')+'</button>').join(''):'<p class="empty">'+(healthy()?'該当する依頼なし':'最新の一覧を確認できていません')+'</p>';
   $('board-description').textContent=(mode==='demo'?'ダミー試験｜':'')+'総数 '+stat(snapshot?.totalCount)+'件';
  }

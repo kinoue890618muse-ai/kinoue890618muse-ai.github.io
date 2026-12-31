@@ -678,3 +678,10 @@ button.stat-pill[aria-pressed="true"]{border-color:var(--primary);color:var(--pr
 .thread[aria-pressed="true"]{border-color:#3c4043}
 .refresh-icon-btn{color:#8a94a0}
 .refresh-icon-btn .ico{stroke:#8a94a0;color:#8a94a0}
+
+/* v2.25 refresh glyph and sort toggle (2026-12-31) */
+.refresh-glyph{font-size:19px;line-height:1;color:#8a94a0;font-weight:400}
+.refresh-icon-btn{color:#8a94a0}
+.list-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sort-btn{border:0;background:transparent;color:#8a94a0;font-size:11px;font-weight:500;padding:4px 6px;min-height:28px;min-width:0}
+.sort-btn:hover{color:var(--primary-deep);background:var(--wash)}
