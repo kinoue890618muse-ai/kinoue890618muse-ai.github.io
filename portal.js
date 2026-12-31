@@ -189,7 +189,7 @@
   catHead('NOW DOING','進行中のお仕事')+'<article class="card"><p><b>'+count(activeRows.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(activeRows,'doing')+'</div>':'')+(progressRows||sectionEmpty('この状態の依頼なし'))+'<button class="soft" style="margin-top:16px" data-filter-open="active">進行中をすべて見る　›</button></article>'+
   catHead('WAITING','待っていること')+'<article class="card"><p><b>'+count(waits.length)+'</b> （うち判断 '+count(ds.length)+'）</p>'+(canCount?'<div class="stats">'+statusCounts(waits,'wait')+'</div>':'')+((homeFilter.wait?waits.filter(r=>r.status===homeFilter.wait):waits).length?(homeFilter.wait?waits.filter(r=>r.status===homeFilter.wait):waits).map(r=>progItem(r,{dueLine:true,wait:true})).join(''):sectionEmpty('この状態の待ちなし'))+'</article>'+
   catHead('WEEKLY TASK','今週のお仕事')+'<article class="card"><p><b>'+count(weeklyDue.length)+'</b></p>'+(canCount?'<div class="stats">'+statusCounts(weeklyDue,'week')+'</div>':'')+'<h3 style="margin-top:12px">依頼</h3><div class="week-list">'+((homeFilter.week?weeklyDue.filter(r=>r.status===homeFilter.week):weeklyDue).length?(homeFilter.week?weeklyDue.filter(r=>r.status===homeFilter.week):weeklyDue).map(r=>progItem(r,{dueLine:true})).join(''):sectionEmpty('この状態の依頼なし'))+'</div></article>';
-  $('footer').textContent='PRISM Portal｜'+(mode==='demo'?'ダミー試験・本物の依頼ではない':'閲覧専用')+'｜'+freshness();
+  $('footer').textContent='';
  }
  function match(r,s){return s==='all'||s==='active'&&isActive(r)||s==='decision'&&r.status==='恵一さん待ち'||s==='wait'&&waiting(r)||s==='done'&&r.status==='完了'||s==='withdrawn'&&r.status==='取り下げ'||s==='overdue'&&overdue(r)||s==='today'&&todays(r)}
  function renderList(){
@@ -226,7 +226,7 @@
  function applyFilter(f){filter=f;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===f)));renderList()}
  function renderAll(){if(!live())return;alertRender();renderHome();ownerOptions();renderList();renderDetail();renderRules();if(view==='board'&&active)loadDetail(active);}
  function callHook(name){const token=generation;try{const fn=hooks[name];if(!fn)return;Promise.resolve(fn(token)).catch(()=>{if(token===generation&&name==='refresh')setStatus('error','一覧の再取得に失敗しました。',token)})}catch{if(token===generation&&name==='refresh')setStatus('error','一覧の再取得に失敗しました。',token)}}
- document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ document.addEventListener('click',e=>{if(e.target.closest('#brand-home')){selectView('home');return}const b=e.target.closest('button');if(!b)return;
  if(b.id==='login'||b.id==='gate-login'){callHook('onLogin');return}
  if(b.id==='logout'){const fn=hooks.onLogout;setSession('signed-out');try{Promise.resolve(fn?.()).catch(()=>{})}catch{}return}
  if(b.id==='refresh'){callHook('refresh');return}
