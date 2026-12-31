@@ -568,3 +568,11 @@ body{background:#ffffff}
 .prog-next{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
 .next-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--primary-deep)}
 .next-arrow{width:14px;height:14px;color:var(--primary-deep)}
+
+/* v2.11 shared task cards, due on own line, wait relation, mobile NEXT (2026-12-31) */
+.prog-due-line{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--sub)}
+.wait-rel{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.wait-rel .avatar{width:26px;height:26px;font-size:11px}
+.prog-next{min-width:0}
+.next-text{overflow-wrap:anywhere}
+@media(max-width:767px){.prog-meta{flex-direction:column;align-items:flex-start;gap:8px}.prog-next{width:100%}}
