@@ -757,3 +757,8 @@ button.stat-pill{min-height:44px;min-width:44px}
 
 /* v2.33 status labels: frame only, no background color (user 2027-01-01). */
 .label,.label.quiet,.label.warn,.label.success,.label.pending{background:#fff}
+
+/* v2.34 post state vs overall state (user 2027-01-02): a post's own state is
+   small plain text; an overall-state declaration gets an accent frame. */
+.ev-own{font-size:11px;line-height:18px;color:var(--sub)}
+.tag-pill.decl{border-color:var(--primary);color:var(--primary-deep);font-weight:600}
