@@ -754,3 +754,6 @@ button.stat-pill{min-height:44px;min-width:44px}
 .rail .refresh-glyph{color:#b6bec7}
 .rail .refresh-icon-btn:hover{color:#8a94a0}
 .rail .refresh-icon-btn:hover .refresh-glyph{color:#8a94a0}
+
+/* v2.33 status labels: frame only, no background color (user 2027-01-01). */
+.label,.label.quiet,.label.warn,.label.success,.label.pending{background:#fff}
