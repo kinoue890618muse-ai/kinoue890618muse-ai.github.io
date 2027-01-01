@@ -743,3 +743,14 @@ button.stat-pill{min-height:44px;min-width:44px}
 
 /* v2.30 first member row without top border (user 2027-01-01) */
 .member-line:first-child{border-top:0}
+
+/* v2.31 no nested frame inside status pills (user 2027-01-01): a status label
+   placed inside a pill never draws its own border or background. */
+.tag-pill .label{border:0;background:transparent;padding:0;color:inherit}
+
+/* v2.32 refresh mark in the side menu (user 2027-01-01): no separator line
+   under it, and a lighter gray. */
+.rail .refresh-icon-btn{border:0;color:#b6bec7}
+.rail .refresh-glyph{color:#b6bec7}
+.rail .refresh-icon-btn:hover{color:#8a94a0}
+.rail .refresh-icon-btn:hover .refresh-glyph{color:#8a94a0}
