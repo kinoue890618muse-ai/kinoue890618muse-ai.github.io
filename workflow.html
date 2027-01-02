@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仕事のすすめ方｜チームPRISM</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --ink: #2a2724;
+    --muted: #665f58;
+    --line: #e5dfd7;
+    --accent: #d96b43;
+    --accent-soft: #fdf0eb;
+    --blue: #2f6690;
+    --blue-soft: #eef4f9;
+    --green: #3a7d5c;
+    --green-soft: #eef7f2;
+    --amber: #b87a1a;
+    --amber-soft: #fef7e6;
+    --plum: #6f4e7c;
+    --plum-soft: #f5f0f7;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 20px 64px;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #fffaf5 0%, #fdf1ea 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    line-height: 1.3;
+  }
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  section {
+    margin-top: 32px;
+  }
+  h2 {
+    font-size: 21px;
+    margin: 0 0 14px;
+    padding-left: 12px;
+    border-left: 5px solid var(--accent);
+    line-height: 1.35;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .diagram-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 16px 16px;
+    overflow-x: auto;
+  }
+  .diagram-note {
+    margin: 10px 4px 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .status-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .b-blue { background: var(--blue-soft); color: var(--blue); border-color: #c9dceb; }
+  .b-green { background: var(--green-soft); color: var(--green); border-color: #c5e2d3; }
+  .b-amber { background: var(--amber-soft); color: var(--amber); border-color: #eed8aa; }
+  .b-plum { background: var(--plum-soft); color: var(--plum); border-color: #d9c8e2; }
+  .b-gray { background: #f2efeb; color: #5b544d; border-color: #ded7ce; }
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step h3 {
+    margin: 2px 0 6px;
+    font-size: 17px;
+  }
+  .step ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14.5px;
+  }
+  .step li {
+    margin: 3px 0;
+  }
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .ex-card {
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+  }
+  .ex-amber { background: var(--amber-soft); border-color: #eed8aa; }
+  .ex-blue { background: var(--blue-soft); border-color: #c9dceb; }
+  .ex-plum { background: var(--plum-soft); border-color: #d9c8e2; }
+  .ex-card h3 { margin: 0 0 6px; font-size: 16px; }
+  .ex-card p { margin: 0; font-size: 14.5px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #f6f2ec;
+    font-weight: 700;
+    width: 24%;
+  }
+  tr:last-child th, tr:last-child td { border-bottom: none; }
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  footer {
+    margin-top: 40px;
+    text-align: right;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">チームPRISM 共通ガイド｜もと資料：仕事の流れ v2（2027-01-01）</span>
+    <h1>仕事のすすめ方</h1>
+    <p class="lead">
+      このページは、恵一さんと4人（ことね・広・美鈴・千奈）が同じ流れで安心して仕事を進めるための地図です。
+      はじめて読む方も、まず下の<strong>全体の流れ図</strong>からご覧ください。
+    </p>
+  </header>
+
+  <section>
+    <h2>土台の3原則</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. 情報のそろえ方を同じにする</h3>
+        <p>ことね・広・美鈴・千奈の4人で、情報の細かさ・量・質を均一にそろえます。</p>
+      </div>
+      <div class="card">
+        <h3>2. 一人だけにため込まない</h3>
+        <p>誰か一人だけがたくさんの情報を抱え込んだ状態を作らないようにします。</p>
+      </div>
+      <div class="card">
+        <h3>3. コクヨのルールで整理する</h3>
+        <p>使う頻度で分け、使う順に並べ、情報の住所（置き場所）を決めておきます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ひと目でわかる全体の流れ図</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 1000 390" width="100%" role="img" aria-label="仕事が来る、受付、割り振り、作業中、納品、検品、最終確認、反映、完了までの流れと例外の扱い">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b544d"/>
+          </marker>
+          <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c94a38"/>
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b87a1a"/>
+          </marker>
+        </defs>
+
+        <!-- Background lanes -->
+        <rect x="12" y="14" width="976" height="225" rx="14" fill="#faf7f2" stroke="#e5dfd7"/>
+        <text x="28" y="38" font-size="14" font-weight="700" fill="#665f58">いつもの流れ</text>
+
+        <rect x="12" y="256" width="976" height="120" rx="14" fill="#fdf6ec" stroke="#eed8aa"/>
+        <text x="28" y="280" font-size="14" font-weight="700" fill="#8f5d10">困ったとき・例外のとき</text>
+
+        <!-- Row 1 nodes -->
+        <rect x="30" y="60" width="160" height="62" rx="12" fill="#ffffff" stroke="#d96b43" stroke-width="2"/>
+        <text x="110" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#2a2724">1. 仕事が来る</text>
+        <text x="110" y="106" text-anchor="middle" font-size="12" fill="#665f58">頼み／確認／提案</text>
+
+        <rect x="224" y="60" width="160" height="62" rx="12" fill="#eef4f9" stroke="#2f6690" stroke-width="2"/>
+        <text x="304" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e4461">2. 受付</text>
+        <text x="304" y="106" text-anchor="middle" font-size="12" fill="#3c5c75">検品担当と期限を決める</text>
+
+        <rect x="418" y="60" width="160" height="62" rx="12" fill="#eef4f9" stroke="#2f6690" stroke-width="2"/>
+        <text x="498" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e4461">3. 割り振り</text>
+        <text x="498" y="106" text-anchor="middle" font-size="12" fill="#3c5c75">受けられる量を直接聞く</text>
+
+        <rect x="612" y="60" width="160" height="62" rx="12" fill="#eef7f2" stroke="#3a7d5c" stroke-width="2"/>
+        <text x="692" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#24543c">4. 作業中</text>
+        <text x="692" y="106" text-anchor="middle" font-size="12" fill="#3d6b54">動きはSlack／状態は掲示板</text>
+
+        <rect x="806" y="60" width="160" height="62" rx="12" fill="#eef7f2" stroke="#3a7d5c" stroke-width="2"/>
+        <text x="886" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#24543c">5. 納品</text>
+        <text x="886" y="106" text-anchor="middle" font-size="12" fill="#3d6b54">待ち相手を必ず書く</text>
+
+        <!-- Row 1 arrows -->
+        <line x1="190" y1="91" x2="218" y2="91" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="384" y1="91" x2="412" y2="91" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="578" y1="91" x2="606" y2="91" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="772" y1="91" x2="800" y2="91" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+        <!-- Connector row 1 to row 2 -->
+        <path d="M 886 122 L 886 140 L 145 140 L 145 156" fill="none" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+        <!-- Row 2 nodes -->
+        <rect x="55" y="162" width="180" height="62" rx="12" fill="#f5f0f7" stroke="#6f4e7c" stroke-width="2"/>
+        <text x="145" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#493153">6. 検品（一次チェック）</text>
+        <text x="145" y="208" text-anchor="middle" font-size="12" fill="#63486e">材料6つ・合格条件で判定</text>
+
+        <rect x="285" y="162" width="180" height="62" rx="12" fill="#f5f0f7" stroke="#6f4e7c" stroke-width="2"/>
+        <text x="375" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#493153">7. 最終確認</text>
+        <text x="375" y="208" text-anchor="middle" font-size="12" fill="#63486e">重い仕事は三重でことね</text>
+
+        <rect x="515" y="162" width="180" height="62" rx="12" fill="#fdf0eb" stroke="#d96b43" stroke-width="2"/>
+        <text x="605" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#8b3b1e">8. 反映</text>
+        <text x="605" y="208" text-anchor="middle" font-size="12" fill="#8c4e36">正本と台帳を最新にする</text>
+
+        <rect x="745" y="162" width="205" height="62" rx="12" fill="#3a7d5c" stroke="#2c6348" stroke-width="2"/>
+        <text x="847" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">9. 完了（通知まで）</text>
+        <text x="847" y="208" text-anchor="middle" font-size="12" fill="#e6f5ed">通知が届いて初めて完了</text>
+
+        <!-- Row 2 arrows -->
+        <line x1="235" y1="193" x2="279" y2="193" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="465" y1="193" x2="509" y2="193" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="695" y1="193" x2="739" y2="193" stroke="#5b544d" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+        <!-- Reject loop -->
+        <path d="M 145 224 L 145 246 L 692 246 L 692 128" fill="none" stroke="#c94a38" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrow-red)"/>
+        <rect x="330" y="236" width="180" height="19" rx="6" fill="#fff1ef"/>
+        <text x="420" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c94a38">合格しない → 理由つきで作業中へ</text>
+
+        <!-- Exception cards -->
+        <rect x="30" y="294" width="295" height="66" rx="12" fill="#ffffff" stroke="#b87a1a" stroke-width="1.6"/>
+        <text x="177" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#8f5d10">30分進まない ／ 期限が守れない</text>
+        <text x="177" y="340" text-anchor="middle" font-size="11" fill="#5b544d">「保留」で即相談／台帳に記録し恵一さんへ例外報告（黙って過ぎない）</text>
+
+        <rect x="352" y="294" width="295" height="66" rx="12" fill="#ffffff" stroke="#2f6690" stroke-width="1.6"/>
+        <text x="499" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#1e4461">恵一さんの判断が要るとき</text>
+        <text x="499" y="340" text-anchor="middle" font-size="12" fill="#5b544d">「恵一さん待ち」でポータルへ（19時のまとめに集約）</text>
+
+        <rect x="674" y="294" width="295" height="66" rx="12" fill="#ffffff" stroke="#6f4e7c" stroke-width="1.6"/>
+        <text x="821" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#493153">ブレーキ役（ルール31）</text>
+        <text x="821" y="340" text-anchor="middle" font-size="11" fill="#5b544d">進め続けようとしている時、誰からでも待った・中止と言ってよい</text>
+      </svg>
+      <p class="diagram-note">※5分で終わる仕事は、その場で終わらせます。軽い仕事は「担当 → 一次チェック」の二重確認、表に出るもの・削除・お金・対外・正本を変える仕事は「担当 → 一次チェック → ことねの最終確認」の三重確認です。</p>
+    </div>
+
+    <div class="status-list" aria-label="9つの状態">
+      <span class="badge b-blue">受付</span>
+      <span class="badge b-green">作業中</span>
+      <span class="badge b-green">納品</span>
+      <span class="badge b-plum">検品</span>
+      <span class="badge b-plum">反映</span>
+      <span class="badge b-green">完了</span>
+      <span class="badge b-amber">保留</span>
+      <span class="badge b-blue">恵一さん待ち</span>
+      <span class="badge b-gray">取り下げ</span>
+    </div>
+    <p class="diagram-note">状態はこの<strong>9つだけ</strong>使います。「待ち」は状態にせず、「待ち相手」の欄に誰を待っているかを書きます。</p>
+  </section>
+
+  <section>
+    <h2>9つのステップ（くわしい内容）</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3>仕事が来る</h3>
+          <ul>
+            <li>入口は3つ：恵一さんからの頼み／定時確認（掲示板1日3回・Slackの見回り）での拾い上げ／メンバーからの提案・持ち込み。</li>
+            <li>抱え込まず、受けたらその場で返事か割り振りまで進めます。定時確認は「漏れ拾い」のためで、仕事を出す合図ではありません。</li>
+            <li>5分で終わる仕事は、その場で終わらせます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3>受付</h3>
+          <ul>
+            <li>掲示板にIDつきの依頼ファイルを1件作ります（書く項目：目的／担当／チェック担当／期限（必ず日付と時間）／状態）。</li>
+            <li>チェック担当は受付の時点で必ず決めます（ルール22）。作る人とチェックする人は分けます。</li>
+            <li>期限を置いたら、その<strong>30分前に点検が走る仕組み</strong>も一緒に置きます（守れなさそうなら、その時点で例外として出します）。</li>
+            <li>恵一さんの判断が要るものは、おすすめ・理由・期限・決まるまでどうなるか・次にやる人をそろえてポータルに載せます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3>割り振り</h3>
+          <ul>
+            <li>担当を決める前に、その人に直接「いま受けられる量」を実数で聞きます（ルール9）。定例の容量申告はしません（2027-01-01に廃止）。</li>
+            <li>順番は、広・美鈴・千奈に先に聞き、難しければことねの道具（Codex・agyなど）で進めます。</li>
+            <li>渡すときにそろえるもの：目的／期限（日時）／完了の条件／正本の「場所」（全文の貼り直しはしません）。やること・やらないことの両面と、恵一さんの指示の原文も添えます。</li>
+            <li>割り振りの決め方は、都度ことねと恵一さんで決めます。ルールブックの役割分担は「得意の傾向」であって固定ではありません。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <h3>作業中</h3>
+          <ul>
+            <li>状態は掲示板、動きはSlackへ。速報は短く、詳しい中身は掲示板に1回だけ書きます。</li>
+            <li><strong>30分考えて進まなければ「保留」</strong>にして、メンションですぐ相談します。</li>
+            <li>誰かが止まっているとき（席の停止など）は、期限が復帰後かを確かめ、急ぎのものは他の人が拾ってチームに知らせます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div>
+          <h3>納品</h3>
+          <ul>
+            <li>成果物は決めた場所に出します（基本は掲示板の依頼ファイルへの直接の書き込み）。</li>
+            <li>納品の発言には<strong>「待ち相手」（検品する人）</strong>を必ず書きます。ポータルの「待っていること」はこの欄から表示されます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div>
+          <h3>検品（一次チェック）</h3>
+          <ul>
+            <li>作った人以外が一次チェックをします。チェックの材料は<strong>6つ</strong>（ルール6）：①対象の本文 ②一次資料の全文（抜粋は不可） ③確定したことのリスト ④未確認のままにすることのリスト ⑤観点 ⑥合格の条件／差し戻しの条件。</li>
+            <li>合格の条件は、依頼のときに先に決めた決まり文句（件数照合／文章照合／画面反映）を使い、数字だけ合わせます。</li>
+            <li>合格しないときは、理由と「材料のどこを見たか」を必ず書いて「作業中」に戻します。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">7</div>
+        <div>
+          <h3>最終確認</h3>
+          <ul>
+            <li>軽い仕事は二重チェック（担当 → 一次チェック）まで。</li>
+            <li>表に出るもの・消すもの・お金・対外・正本を変えるものは三重チェック（担当 → 一次チェック → ことねの最終確認）を行います。</li>
+            <li>最後の確認と恵一さんへの報告は、ことねが引き受けます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">8</div>
+        <div>
+          <h3>反映</h3>
+          <ul>
+            <li>通った成果を、仕事ごとの正本（知識ベース・アプリ・台帳・ルールなど）へ取り込みます。</li>
+            <li>状態を記録する台帳（STATUSなど）も同じ流れで最新にします。反映が終わっていないものは「完了」と言いません。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">9</div>
+        <div>
+          <h3>完了</h3>
+          <ul>
+            <li><strong>相手への通知が届いた時点</strong>が「完了」です（作っただけ・送っただけでは数えません）。</li>
+            <li>掲示板の状態を「完了」にし、Slackでベルを鳴らし、ポータルにも反映します。</li>
+            <li>恵一さんへの報告は「結論を先に、誰が・どこで・何が」を短く、専門用語を使わずに伝えます。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>例外の扱い</h2>
+    <div class="ex-grid">
+      <div class="ex-card ex-amber">
+        <h3>期限が守れない・今すぐ出せない</h3>
+        <p>報告の約束の台帳に記録して、恵一さんへ例外として報告します。黙って期限を過ぎることはしません。</p>
+      </div>
+      <div class="ex-card ex-blue">
+        <h3>恵一さんの判断が要るとき</h3>
+        <p>状態を「恵一さん待ち」にし、判断材料をポータルにそろえます。判断は19時のまとめに寄せ、細切れに求めません。</p>
+      </div>
+      <div class="ex-card ex-plum">
+        <h3>ブレーキ役（ルール31）</h3>
+        <p>恵一さんが進め続けようとしているときは、誰からでも「ここはゆっくり待ったほうがいい」「ここでやめておきましょう」と言って構いません。時間と体を守る大切な仕事です。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>情報の置き場所</h2>
+    <table>
+      <tr>
+        <th>掲示板</th>
+        <td>仕事の正本（依頼・状態・納品・結論）。正確な現在地はいつもここです。</td>
+      </tr>
+      <tr>
+        <th>Slack</th>
+        <td>動きの速報と会話。決まったことはその日のうちに掲示板へ写して閉じます。</td>
+      </tr>
+      <tr>
+        <th>ポータル</th>
+        <td>恵一さんの窓。判断はこの画面でしていただきます。</td>
+      </tr>
+      <tr>
+        <th>棚</th>
+        <td>近況と顔合わせの置き場。進み具合は正本への参照に寄せ、写しを持ちません。</td>
+      </tr>
+      <tr>
+        <th>Driveのアーカイブ</th>
+        <td>終わった記録の置き場。削除は恵一さんの判断があるときだけです。</td>
+      </tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>ムダを減らして、効果を最大にする工夫</h2>
+    <div class="tips">
+      <div class="card"><h3>正本は1か所</h3><p>渡すのは「場所」。全文の貼り直しをやめます。</p></div>
+      <div class="card"><h3>連絡は差分だけ</h3><p>状態は掲示板と棚が持ちます。</p></div>
+      <div class="card"><h3>形式をそろえる</h3><p>返事の形が決まっていると、読み直しや聞き直しが減ります。</p></div>
+      <div class="card"><h3>巡回は差分確認</h3><p>掲示板は前回との差分だけを読みます。</p></div>
+      <div class="card"><h3>並行に割る</h3><p>独立した単位は同時に複数人へ。二重確認は「別角度」と決めたものだけ。</p></div>
+    </div>
+  </section>
+
+  <footer>制作案：千奈（2027-01-02）</footer>
+</div>
+</body>
+</html>
