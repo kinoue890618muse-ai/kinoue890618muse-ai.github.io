@@ -264,7 +264,7 @@
   .diagram-note{font-size:12px}
   .steps{gap:16px}
   .step{padding:24px}
-  .step-num{border-radius:6px;font-size:16px}
+  .step-num{border-radius:6px;font-size:16px;color:#161616}
   .step h3{font-size:16px;line-height:22px;font-weight:600}
   .step ul{font-size:14px}
   .ex-card{padding:24px}
@@ -404,129 +404,7 @@
         <text x="821" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#161616">ブレーキ役（ルール31）</text>
         <text x="821" y="377" text-anchor="middle" font-size="11" fill="#595959">進め続けようとしている時、</text>
         <text x="821" y="394" text-anchor="middle" font-size="11" fill="#595959">誰からでも待った・中止と言ってよい</text>
-<header class="headbar"><div class="headinner"><a class="wordmark" href="index.html"><img class="brand-logo" src="assets/logo.webp.svg" alt="PRISM"><span class="brand-sub">Portal</span></a></div></header>
-  <div class="wf-body"><div class="shell">
-<nav class="rail" aria-label="主要画面"><a href="index.html">今日のこと</a><a href="index.html">掲示板</a><a href="index.html">ルールブック</a><a href="workflow.html" aria-current="page">仕事のすすめ方</a></nav>
-<main class="main">
-<div class="wrap">
-  <header class="wf-title">
-    <h1>PRISM WORKFLOW</h1>
-    <p>私たちの仕事の地図</p>
-  </header>
-
-  <section>
-    <h2>土台の3原則</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>1. 情報のそろえ方を同じにする</h3>
-        <p>ことね・広・美鈴・千奈の4人で、情報の細かさ・量・質を均一にそろえます。</p>
-      </div>
-      <div class="card">
-        <h3>2. 一人だけにため込まない</h3>
-        <p>誰か一人だけがたくさんの情報を抱え込んだ状態を作らないようにします。</p>
-      </div>
-      <div class="card">
-        <h3>3. コクヨのルールで整理する</h3>
-        <p>使う頻度で分け、使う順に並べ、情報の住所（置き場所）を決めておきます。</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>ひと目でわかる全体の流れ図</h2>
-    <div class="diagram-box">
-      <svg viewBox="0 0 1000 390" width="100%" role="img" aria-label="仕事が来る、受付、割り振り、作業中、納品、検品、最終確認、反映、完了までの流れと例外の扱い">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#595959"/>
-          </marker>
-          <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4a4a"/>
-          </marker>
-          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4a4a"/>
-          </marker>
-        </defs>
-
-        <!-- Background lanes -->
-        <rect x="12" y="14" width="976" height="225" rx="14" fill="#f4f4f4" stroke="#e0e0e0"/>
-        <text x="28" y="38" font-size="14" font-weight="700" fill="#595959">いつもの流れ</text>
-
-        <rect x="12" y="256" width="976" height="120" rx="14" fill="#f4f4f4" stroke="#e0e0e0"/>
-        <text x="28" y="280" font-size="14" font-weight="700" fill="#4a4a4a">困ったとき・例外のとき</text>
-
-        <!-- Row 1 nodes -->
-        <rect x="30" y="60" width="160" height="62" rx="12" fill="#ffffff" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="110" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#182230">1. 仕事が来る</text>
-        <text x="110" y="106" text-anchor="middle" font-size="12" fill="#595959">頼み／確認／提案</text>
-
-        <rect x="224" y="60" width="160" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="304" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">2. 受付</text>
-        <text x="304" y="106" text-anchor="middle" font-size="12" fill="#4a4a4a">検品担当と期限を決める</text>
-
-        <rect x="418" y="60" width="160" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="498" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">3. 割り振り</text>
-        <text x="498" y="106" text-anchor="middle" font-size="12" fill="#4a4a4a">受けられる量を直接聞く</text>
-
-        <rect x="612" y="60" width="160" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="692" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">4. 作業中</text>
-        <text x="692" y="106" text-anchor="middle" font-size="12" fill="#4a4a4a">動きはSlack／状態は掲示板</text>
-
-        <rect x="806" y="60" width="160" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="886" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">5. 納品</text>
-        <text x="886" y="106" text-anchor="middle" font-size="12" fill="#4a4a4a">待ち相手を必ず書く</text>
-
-        <!-- Row 1 arrows -->
-        <line x1="190" y1="91" x2="218" y2="91" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="384" y1="91" x2="412" y2="91" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="578" y1="91" x2="606" y2="91" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="772" y1="91" x2="800" y2="91" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-        <!-- Connector row 1 to row 2 -->
-        <path d="M 886 122 L 886 140 L 145 140 L 145 156" fill="none" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-        <!-- Row 2 nodes -->
-        <rect x="55" y="162" width="180" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="145" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">6. 検品（一次チェック）</text>
-        <text x="145" y="208" text-anchor="middle" font-size="12" fill="#4a4a4a">材料6つ・合格条件で判定</text>
-
-        <rect x="285" y="162" width="180" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="375" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">7. 最終確認</text>
-        <text x="375" y="208" text-anchor="middle" font-size="12" fill="#4a4a4a">重い仕事は三重でことね</text>
-
-        <rect x="515" y="162" width="180" height="62" rx="12" fill="#f4f4f4" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="605" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#4a4a4a">8. 反映</text>
-        <text x="605" y="208" text-anchor="middle" font-size="12" fill="#4a4a4a">正本と台帳を最新にする</text>
-
-        <rect x="745" y="162" width="205" height="62" rx="12" fill="#4a4a4a" stroke="#9e9e9e" stroke-width="2"/>
-        <text x="847" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">9. 完了（通知まで）</text>
-        <text x="847" y="208" text-anchor="middle" font-size="12" fill="#f4f4f4">通知が届いて初めて完了</text>
-
-        <!-- Row 2 arrows -->
-        <line x1="235" y1="193" x2="279" y2="193" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="465" y1="193" x2="509" y2="193" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="695" y1="193" x2="739" y2="193" stroke="#595959" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-        <!-- Reject loop -->
-        <path d="M 145 224 L 145 246 L 692 246 L 692 128" fill="none" stroke="#4a4a4a" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrow-red)"/>
-        <rect x="330" y="236" width="180" height="19" rx="6" fill="#f4f4f4"/>
-        <text x="420" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4a4a4a">合格しない → 理由つきで作業中へ</text>
-
-        <!-- Exception cards -->
-        <rect x="30" y="294" width="295" height="78" rx="12" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.6"/>
-        <text x="177" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#4a4a4a">30分進まない ／ 期限が守れない</text>
-        <text x="177" y="338" text-anchor="middle" font-size="11" fill="#595959">「保留」で即相談／台帳に記録し</text>
-        <text x="177" y="354" text-anchor="middle" font-size="11" fill="#595959">恵一さんへ例外報告（黙って過ぎない）</text>
-
-        <rect x="352" y="294" width="295" height="78" rx="12" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.6"/>
-        <text x="499" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#4a4a4a">恵一さんの判断が要るとき</text>
-        <text x="499" y="346" text-anchor="middle" font-size="12" fill="#595959">「恵一さん待ち」でポータルへ（19時のまとめに集約）</text>
-
-        <rect x="674" y="294" width="295" height="78" rx="12" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.6"/>
-        <text x="821" y="319" text-anchor="middle" font-size="14" font-weight="700" fill="#4a4a4a">ブレーキ役（ルール31）</text>
-        <text x="821" y="338" text-anchor="middle" font-size="11" fill="#595959">進め続けようとしている時、</text>
-        <text x="821" y="354" text-anchor="middle" font-size="11" fill="#595959">誰からでも待った・中止と言ってよい</text>
-      </svg>
+</svg>
       <p class="diagram-note">※5分で終わる仕事は、その場で終わらせます。軽い仕事は「担当 → 一次チェック」の二重確認、表に出るもの・削除・お金・対外・正本を変える仕事は「担当 → 一次チェック → ことねの最終確認」の三重確認です。</p>
     </div>
 
