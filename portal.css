@@ -797,3 +797,4 @@ button.stat-pill{min-height:44px;min-width:44px}
 .rule-box .rule-p{margin:6px 0;line-height:1.65}
 .rule-gap{height:10px}
 .rule-li-body{margin:0;line-height:1.65}
+.rule-list li.rule-member{list-style:none}
