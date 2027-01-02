@@ -789,3 +789,11 @@ button.stat-pill{min-height:44px;min-width:44px}
 .rule-col{flex:1;min-width:0}
 .rule-item-title{font-weight:600;margin:0 0 4px;line-height:1.65}
 .rule-list li.rule-sub{margin-left:24px}
+
+/* Rulebook pass 2 (user 2027-01-02): face icons, grey end-of-paragraph meta notes, dotted format box, late-section title split. */
+.rule-meta{color:#a6a6a6;font-size:12px;font-weight:400}
+.rule-face{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:-8px;margin-right:8px}
+.rule-box{border:1px dotted #b5b5b5;border-radius:6px;padding:16px 20px;margin:12px 0}
+.rule-box .rule-p{margin:6px 0;line-height:1.65}
+.rule-gap{height:10px}
+.rule-li-body{margin:0;line-height:1.65}

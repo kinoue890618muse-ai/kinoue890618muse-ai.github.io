@@ -246,20 +246,31 @@
  function fmtRule(text){
   const lines=String(text??'').split(/\r?\n/);let out='',listOpen=false;
   const closeList=()=>{if(listOpen){out+='</ul>';listOpen=false}};
+  const pullMeta=s=>{const ms=[];const c=s.replace(/（(20\d{2}-\d{2}-\d{2}[^）]*)）/g,(m,g)=>{ms.push(g);return ''});return{t:c.replace(/ {2,}/g,' '),ms}};
+  const metaHtml=ms=>ms.length?' <span class="rule-meta">'+esc(ms.map(m=>'（'+m+'）').join(''))+'</span>':'';
+  const FACES={'ことね':'assets/face2-kotone.webp.svg','篠澤広':'assets/face2-hiro.webp.svg','秦谷美鈴':'assets/face2-misuzu.webp.svg','倉本千奈':'assets/face2-chinna.webp.svg'};
+  let late=false,inBox=false,inMembers=false;
+  const titleSplit=s=>s.match(/^\*\*(.+?)\*\*：(.*)$/s);
   for(const raw of lines){const line=raw.replace(/\s+$/,'');const t=line.trim();
-   if(/^\s+- /.test(line)){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}out+='<li class="rule-sub">'+inlineMd(t.replace(/^-\s*/,''))+'</li>';continue}
-   if(t.startsWith('- ')||t.startsWith('・')){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}out+='<li>'+inlineMd(t.replace(/^-\s*/,'').replace(/^・\s*/,''))+'</li>';continue}
+   if(/^\s+- /.test(line)){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}const pm=pullMeta(t.replace(/^-\s*/,''));out+='<li class="rule-sub">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</li>';continue}
+   if(t.startsWith('- ')||t.startsWith('・')){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}const pm=pullMeta(t.replace(/^-\s*/,'').replace(/^・\s*/,''));let li='';const fm=inMembers?pm.t.match(/^\*\*(ことね|篠澤広|秦谷美鈴|倉本千奈)/):null;if(fm)li+='<img class="rule-face" src="'+FACES[fm[1]]+'" alt="">';const tm=late?titleSplit(pm.t):null;if(tm){out+='<li>'+li+'<p class="rule-item-title">'+inlineMd('**'+tm[1]+'**')+'</p><p class="rule-li-body">'+inlineMd(tm[2])+metaHtml(pm.ms)+'</p></li>'}else{out+='<li>'+li+inlineMd(pm.t)+metaHtml(pm.ms)+'</li>'}continue}
    closeList();
-   if(t===''){continue}
-   if(t.startsWith('# ')){out+='<h3 class="rule-h1">'+inlineMd(t.slice(2))+'</h3>';continue}
-   if(t.startsWith('## ')){out+='<h4 class="rule-h2">'+inlineMd(t.slice(3))+'</h4>';continue}
-   if(t.startsWith('### ')){out+='<h5 class="rule-h3">'+inlineMd(t.slice(4))+'</h5>';continue}
+   if(t===':::box'){out+='<div class="rule-box">';inBox=true;continue}
+   if(t===':::'&&inBox){out+='</div>';inBox=false;continue}
+   if(t===''){if(inBox)out+='<div class="rule-gap"></div>';continue}
+   if(t.startsWith('# ')){const pm=pullMeta(t.slice(2));out+='<h3 class="rule-h1">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</h3>';continue}
+   if(t.startsWith('## ')){const h=t.slice(3);inMembers=h.startsWith('メンバー');if(h.startsWith('棚と顔合わせ')||h.startsWith('掲示板とSlack'))late=true;const pm=pullMeta(h);out+='<h4 class="rule-h2">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</h4>';continue}
+   if(t.startsWith('### ')){const pm=pullMeta(t.slice(4));out+='<h5 class="rule-h3">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</h5>';continue}
    const num=t.match(/^(\d+)([a-z]?)\.\s+(.*)$/);
-   if(num){const sub=num[2]?' rule-item-sub':'';const tm=num[3].match(/^\*\*(.+?)\*\*：(.*)$/s);const inner=tm?'<div class="rule-col"><p class="rule-item-title">'+inlineMd('**'+tm[1]+'**')+'</p><p class="rule-item-body">'+inlineMd(tm[2])+'</p></div>':'<p class="rule-item-body">'+inlineMd(num[3])+'</p>';out+='<div class="rule-item'+sub+'"><span class="rule-num">'+num[1]+num[2]+'</span>'+inner+'</div>';continue}
-   if(t.startsWith('> ')){out+='<p class="rule-note">'+inlineMd(t.slice(2))+'</p>';continue}
-   out+='<p class="rule-p">'+inlineMd(t)+'</p>';
+   if(num){const sub=num[2]?' rule-item-sub':'';const pm=pullMeta(num[3]);const tm=titleSplit(pm.t);const inner=tm?'<div class="rule-col"><p class="rule-item-title">'+inlineMd('**'+tm[1]+'**')+'</p><p class="rule-item-body">'+inlineMd(tm[2])+metaHtml(pm.ms)+'</p></div>':'<p class="rule-item-body">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</p>';out+='<div class="rule-item'+sub+'"><span class="rule-num">'+num[1]+num[2]+'</span>'+inner+'</div>';continue}
+   if(t.startsWith('> ')){const pm=pullMeta(t.slice(2));out+='<p class="rule-note">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</p>';continue}
+   const pm=pullMeta(t);const tm=late?titleSplit(pm.t):null;
+   if(tm){out+='<p class="rule-item-title">'+inlineMd('**'+tm[1]+'**')+'</p><p class="rule-p">'+inlineMd(tm[2])+metaHtml(pm.ms)+'</p>';continue}
+   if(pm.t.startsWith('■')){out+='<p class="rule-p"><strong>'+inlineMd(pm.t)+'</strong>'+metaHtml(pm.ms)+'</p>';continue}
+   out+='<p class="rule-p">'+inlineMd(pm.t)+metaHtml(pm.ms)+'</p>';
   }
   closeList();
+  if(inBox)out+='</div>';
   return out||'<p class="empty">本文未確認</p>';
  }
  function renderRules(){
