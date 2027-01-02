@@ -782,3 +782,10 @@ button.stat-pill{min-height:44px;min-width:44px}
 .rule-item-body{line-height:1.65}
 .rule-list li{line-height:1.65}
 .rule-note{background:#f4f4f4;border-radius:6px;line-height:1.65}
+
+/* Rulebook readability (user 2027-01-02): underlined mid headings, indented sub-items, rule title on its own line. */
+.rule-h2{border-bottom:1px solid #e0e0e0;padding-bottom:6px}
+.rule-item-sub{margin-left:36px}
+.rule-col{flex:1;min-width:0}
+.rule-item-title{font-weight:600;margin:0 0 4px;line-height:1.65}
+.rule-list li.rule-sub{margin-left:24px}

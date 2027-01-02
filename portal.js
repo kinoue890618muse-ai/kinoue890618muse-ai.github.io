@@ -247,14 +247,15 @@
   const lines=String(text??'').split(/\r?\n/);let out='',listOpen=false;
   const closeList=()=>{if(listOpen){out+='</ul>';listOpen=false}};
   for(const raw of lines){const line=raw.replace(/\s+$/,'');const t=line.trim();
+   if(/^\s+- /.test(line)){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}out+='<li class="rule-sub">'+inlineMd(t.replace(/^-\s*/,''))+'</li>';continue}
    if(t.startsWith('- ')||t.startsWith('・')){if(!listOpen){out+='<ul class="rule-list">';listOpen=true}out+='<li>'+inlineMd(t.replace(/^-\s*/,'').replace(/^・\s*/,''))+'</li>';continue}
    closeList();
    if(t===''){continue}
    if(t.startsWith('# ')){out+='<h3 class="rule-h1">'+inlineMd(t.slice(2))+'</h3>';continue}
    if(t.startsWith('## ')){out+='<h4 class="rule-h2">'+inlineMd(t.slice(3))+'</h4>';continue}
    if(t.startsWith('### ')){out+='<h5 class="rule-h3">'+inlineMd(t.slice(4))+'</h5>';continue}
-   const num=t.match(/^(\d+)\.\s+(.*)$/);
-   if(num){out+='<div class="rule-item"><span class="rule-num">'+num[1]+'</span><p class="rule-item-body">'+inlineMd(num[2])+'</p></div>';continue}
+   const num=t.match(/^(\d+)([a-z]?)\.\s+(.*)$/);
+   if(num){const sub=num[2]?' rule-item-sub':'';const tm=num[3].match(/^\*\*(.+?)\*\*：(.*)$/s);const inner=tm?'<div class="rule-col"><p class="rule-item-title">'+inlineMd('**'+tm[1]+'**')+'</p><p class="rule-item-body">'+inlineMd(tm[2])+'</p></div>':'<p class="rule-item-body">'+inlineMd(num[3])+'</p>';out+='<div class="rule-item'+sub+'"><span class="rule-num">'+num[1]+num[2]+'</span>'+inner+'</div>';continue}
    if(t.startsWith('> ')){out+='<p class="rule-note">'+inlineMd(t.slice(2))+'</p>';continue}
    out+='<p class="rule-p">'+inlineMd(t)+'</p>';
   }
